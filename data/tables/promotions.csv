@@ -1,0 +1,135 @@
+promo_id,sku,region,start_date,end_date,discount_pct,mechanic
+PR-2025-001,LM-BK-07,South,2025-01-20,2025-02-02,15,Temporary price reduction
+PR-2025-002,LM-BV-03,West,2025-01-20,2025-01-26,20,Multi-buy
+PR-2025-003,LM-BV-09,North,2025-01-27,2025-02-16,20,Temporary price reduction
+PR-2025-004,LM-BV-07,North,2025-02-03,2025-02-09,15,Multi-buy
+PR-2025-005,LM-SS-07,South,2025-02-03,2025-02-16,10,Temporary price reduction
+PR-2025-006,LM-SS-02,West,2025-02-10,2025-02-16,20,Temporary price reduction
+PR-2025-007,LM-SN-08,North,2025-02-17,2025-03-02,15,Feature and display
+PR-2025-008,LM-BV-04,South,2025-02-17,2025-03-02,20,Multi-buy
+PR-2025-009,LM-BK-05,West,2025-02-17,2025-03-09,10,Multi-buy
+PR-2025-010,LM-SS-06,South,2025-02-24,2025-03-09,15,Temporary price reduction
+PR-2025-011,LM-SN-04,West,2025-02-24,2025-03-16,15,Temporary price reduction
+PR-2025-012,LM-BV-01,West,2025-03-03,2025-03-30,10,Temporary price reduction
+PR-2025-013,LM-BV-01,North,2025-03-10,2025-03-23,20,Multi-buy
+PR-2025-014,LM-BV-02,North,2025-03-10,2025-03-23,20,Temporary price reduction
+PR-2025-015,LM-BV-04,South,2025-03-10,2025-03-23,10,Multi-buy
+PR-2025-016,LM-SN-09,South,2025-03-10,2025-03-23,20,Temporary price reduction
+PR-2025-017,LM-BV-07,North,2025-03-17,2025-03-30,10,Temporary price reduction
+PR-2025-018,LM-BK-02,West,2025-03-24,2025-03-30,10,Feature and display
+PR-2025-019,LM-BV-03,North,2025-04-07,2025-04-20,15,Temporary price reduction
+PR-2025-020,LM-BV-07,South,2025-04-07,2025-04-27,20,Temporary price reduction
+PR-2025-021,LM-SS-06,South,2025-04-07,2025-04-20,10,Temporary price reduction
+PR-2025-022,LM-SN-11,West,2025-04-07,2025-05-04,10,Temporary price reduction
+PR-2025-023,LM-SN-05,West,2025-04-14,2025-05-11,15,Multi-buy
+PR-2025-024,LM-BK-03,North,2025-04-21,2025-05-11,15,Multi-buy
+PR-2025-025,LM-BK-02,West,2025-04-21,2025-05-11,10,Temporary price reduction
+PR-2025-026,LM-BK-06,South,2025-05-05,2025-05-18,15,Multi-buy
+PR-2025-027,LM-BV-07,South,2025-05-05,2025-05-25,15,Temporary price reduction
+PR-2025-028,LM-SS-05,North,2025-05-12,2025-06-08,15,Multi-buy
+PR-2025-029,LM-SS-08,North,2025-05-12,2025-05-18,20,Multi-buy
+PR-2025-030,LM-BV-09,West,2025-05-19,2025-06-15,10,Multi-buy
+PR-2025-031,LM-BV-07,South,2025-05-26,2025-06-08,15,Feature and display
+PR-2025-032,LM-SN-03,South,2025-05-26,2025-06-01,20,Feature and display
+PR-2025-033,LM-BK-03,West,2025-05-26,2025-06-15,10,Multi-buy
+PR-2025-034,LM-BK-02,North,2025-06-02,2025-06-08,15,Feature and display
+PR-2025-035,LM-SS-05,West,2025-06-02,2025-06-29,15,Multi-buy
+PR-2025-036,LM-BK-03,North,2025-06-16,2025-06-22,15,Multi-buy
+PR-2025-037,LM-BK-01,North,2025-07-07,2025-07-20,10,Multi-buy
+PR-2025-038,LM-SN-03,North,2025-07-07,2025-07-20,25,Temporary price reduction
+PR-2025-039,LM-SN-04,South,2025-07-07,2025-08-03,15,Feature and display
+PR-2025-040,LM-SS-04,West,2025-07-07,2025-08-03,10,Feature and display
+PR-2025-041,LM-BK-04,South,2025-07-14,2025-08-03,15,Temporary price reduction
+PR-2025-042,LM-BK-05,West,2025-07-14,2025-08-03,15,Temporary price reduction
+PR-2025-043,LM-BK-03,North,2025-07-28,2025-08-17,10,Temporary price reduction
+PR-2025-044,LM-BV-05,South,2025-07-28,2025-08-10,15,Feature and display
+PR-2025-045,LM-BV-02,West,2025-07-28,2025-08-17,10,Temporary price reduction
+PR-2025-046,LM-BK-04,North,2025-08-11,2025-08-24,15,Temporary price reduction
+PR-2025-047,LM-BK-02,South,2025-08-11,2025-08-31,10,Multi-buy
+PR-2025-048,LM-SN-02,West,2025-08-11,2025-08-17,15,Feature and display
+PR-2025-049,LM-SS-07,West,2025-08-11,2025-08-31,15,Temporary price reduction
+PR-2025-050,LM-SS-06,North,2025-08-18,2025-09-14,20,Temporary price reduction
+PR-2025-051,LM-BV-07,South,2025-08-18,2025-08-31,15,Multi-buy
+PR-2025-052,LM-BV-04,South,2025-08-25,2025-08-31,20,Multi-buy
+PR-2025-053,LM-BK-02,North,2025-09-08,2025-09-21,10,Feature and display
+PR-2025-054,LM-SN-06,West,2025-09-15,2025-09-21,20,Temporary price reduction
+PR-2025-055,LM-BK-07,North,2025-10-06,2025-10-26,15,Temporary price reduction
+PR-2025-056,LM-BV-02,South,2025-10-06,2025-10-12,20,Multi-buy
+PR-2025-057,LM-SS-02,South,2025-10-06,2025-10-26,20,Multi-buy
+PR-2025-058,LM-BK-09,North,2025-10-13,2025-10-26,10,Multi-buy
+PR-2025-059,LM-SS-08,North,2025-10-13,2025-10-26,15,Temporary price reduction
+PR-2025-060,LM-SN-10,South,2025-10-13,2025-11-02,20,Temporary price reduction
+PR-2025-061,LM-BV-08,West,2025-10-13,2025-10-19,15,Temporary price reduction
+PR-2025-062,LM-BK-04,West,2025-10-20,2025-11-16,10,Temporary price reduction
+PR-2025-063,LM-SN-02,South,2025-10-27,2025-11-09,30,Temporary price reduction
+PR-2025-064,LM-BV-05,West,2025-11-03,2025-11-16,15,Temporary price reduction
+PR-2025-065,LM-SS-04,West,2025-11-03,2025-11-16,10,Temporary price reduction
+PR-2025-066,LM-SN-09,West,2025-11-10,2025-11-30,10,Temporary price reduction
+PR-2025-067,LM-BK-05,North,2025-11-17,2025-11-30,10,Multi-buy
+PR-2025-068,LM-SS-05,South,2025-11-17,2025-11-30,10,Feature and display
+PR-2025-069,LM-SS-03,North,2025-11-24,2025-12-14,15,Multi-buy
+PR-2025-070,LM-BV-01,North,2025-12-01,2025-12-21,10,Temporary price reduction
+PR-2025-071,LM-BK-09,South,2025-12-08,2025-12-14,10,Temporary price reduction
+PR-2025-072,LM-BV-01,West,2025-12-15,2025-12-28,20,Temporary price reduction
+PR-2025-073,LM-BK-07,South,2025-12-22,2025-12-28,15,Multi-buy
+PR-2026-001,LM-SS-02,North,2026-01-05,2026-01-18,15,Temporary price reduction
+PR-2026-002,LM-SN-04,South,2026-01-19,2026-01-25,20,Multi-buy
+PR-2026-003,LM-SN-10,South,2026-01-19,2026-02-15,15,Temporary price reduction
+PR-2026-004,LM-BK-08,West,2026-01-26,2026-02-15,10,Temporary price reduction
+PR-2026-005,LM-BV-05,West,2026-01-26,2026-02-08,20,Temporary price reduction
+PR-2026-006,LM-SN-03,West,2026-01-26,2026-02-15,15,Temporary price reduction
+PR-2026-007,LM-SN-08,South,2026-02-02,2026-02-22,15,Temporary price reduction
+PR-2026-008,LM-BV-07,North,2026-02-09,2026-02-22,15,Temporary price reduction
+PR-2026-009,LM-BV-08,North,2026-02-09,2026-03-08,20,Temporary price reduction
+PR-2026-010,LM-SS-05,North,2026-02-09,2026-02-15,20,Feature and display
+PR-2026-011,LM-BV-03,South,2026-02-09,2026-03-08,10,Multi-buy
+PR-2026-012,LM-SN-10,North,2026-02-16,2026-02-22,15,Multi-buy
+PR-2026-013,LM-SN-03,South,2026-02-16,2026-03-15,25,Temporary price reduction
+PR-2026-014,LM-BK-04,West,2026-02-16,2026-03-01,15,Feature and display
+PR-2026-015,LM-SN-04,South,2026-03-02,2026-03-22,15,Temporary price reduction
+PR-2026-016,LM-SS-08,North,2026-03-09,2026-03-22,20,Temporary price reduction
+PR-2026-017,LM-SN-11,West,2026-03-09,2026-03-29,20,Feature and display
+PR-2026-018,LM-SN-10,West,2026-03-16,2026-03-29,25,Temporary price reduction
+PR-2026-019,LM-BK-05,South,2026-04-06,2026-04-26,10,Feature and display
+PR-2026-020,LM-BV-03,West,2026-04-06,2026-05-03,15,Temporary price reduction
+PR-2026-021,LM-BV-01,South,2026-04-13,2026-04-19,20,Temporary price reduction
+PR-2026-022,LM-BV-04,North,2026-04-20,2026-05-03,25,Temporary price reduction
+PR-2026-023,LM-BV-08,North,2026-04-20,2026-05-03,15,Multi-buy
+PR-2026-024,LM-BK-09,South,2026-04-20,2026-05-03,15,Temporary price reduction
+PR-2026-025,LM-SN-06,West,2026-04-20,2026-05-10,15,Multi-buy
+PR-2026-026,LM-BV-02,West,2026-04-27,2026-05-03,15,Multi-buy
+PR-2026-027,LM-SN-10,North,2026-05-04,2026-05-17,15,Temporary price reduction
+PR-2026-028,LM-BK-06,South,2026-05-04,2026-06-14,10,Feature and display
+PR-2026-029,LM-SN-03,North,2026-05-18,2026-06-14,15,Temporary price reduction
+PR-2026-030,LM-SN-11,North,2026-05-18,2026-06-07,25,Multi-buy
+PR-2026-031,LM-SS-07,South,2026-05-18,2026-05-24,20,Multi-buy
+PR-2026-032,LM-BV-05,West,2026-05-18,2026-05-31,10,Feature and display
+PR-2026-033,LM-SS-06,North,2026-05-25,2026-05-31,20,Temporary price reduction
+PR-2026-034,LM-BK-03,South,2026-05-25,2026-05-31,15,Temporary price reduction
+PR-2026-035,LM-SN-01,West,2026-05-25,2026-05-31,15,Multi-buy
+PR-2026-036,LM-BV-03,North,2026-06-01,2026-06-07,10,Temporary price reduction
+PR-2026-037,LM-BK-08,South,2026-06-01,2026-06-14,10,Temporary price reduction
+PR-2026-038,LM-BV-08,West,2026-06-22,2026-06-28,15,Temporary price reduction
+PR-2026-039,LM-BK-03,North,2026-07-06,2026-08-02,15,Multi-buy
+PR-2026-040,LM-BK-09,North,2026-07-06,2026-07-19,10,Temporary price reduction
+PR-2026-041,LM-BV-10,West,2026-07-06,2026-07-26,10,Temporary price reduction
+PR-2026-042,LM-SN-05,West,2026-07-13,2026-08-02,25,Multi-buy
+PR-2026-043,LM-SN-07,West,2026-07-13,2026-08-02,30,Temporary price reduction
+PR-2026-044,LM-SN-09,North,2026-07-20,2026-08-30,15,Feature and display
+PR-2026-045,LM-SS-07,South,2026-07-20,2026-08-02,15,Temporary price reduction
+PR-2026-046,LM-SN-01,West,2026-07-20,2026-08-09,20,Temporary price reduction
+PR-2026-047,LM-SS-03,West,2026-07-20,2026-08-02,15,Multi-buy
+PR-2026-048,LM-BV-03,South,2026-07-27,2026-08-16,10,Feature and display
+PR-2026-049,LM-BK-04,North,2026-08-10,2026-08-23,20,Multi-buy
+PR-2026-050,LM-BV-02,North,2026-08-10,2026-08-30,20,Temporary price reduction
+PR-2026-051,LM-BV-06,South,2026-08-10,2026-09-06,20,Multi-buy
+PR-2026-052,LM-SS-08,South,2026-08-10,2026-09-06,20,Temporary price reduction
+PR-2026-053,LM-BK-07,South,2026-08-17,2026-09-06,10,Temporary price reduction
+PR-2026-054,LM-BK-01,West,2026-08-17,2026-09-06,15,Multi-buy
+PR-2026-055,LM-BV-07,West,2026-08-17,2026-09-20,10,Feature and display
+PR-2026-056,LM-SN-11,North,2026-08-24,2026-09-06,20,Temporary price reduction
+PR-2026-057,LM-SS-03,South,2026-08-24,2026-09-06,25,Temporary price reduction
+PR-2026-058,LM-SS-02,North,2026-08-31,2026-09-27,10,Multi-buy
+PR-2026-059,LM-BV-05,South,2026-08-31,2026-09-27,20,Multi-buy
+PR-2026-060,LM-SN-02,North,2026-09-07,2026-09-20,20,Multi-buy
+PR-2026-061,LM-BK-05,West,2026-09-07,2026-09-20,10,Temporary price reduction

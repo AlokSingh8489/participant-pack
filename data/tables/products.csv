@@ -1,0 +1,41 @@
+sku,product_name,brand,category,pack_size,list_price_usd,launch_date
+LM-SN-01,Kettlebright Sea Salt Kettle Chips,Kettlebright,Snacks,150 g,3.49,2019-03-04
+LM-SN-02,Kettlebright Salt and Vinegar Kettle Chips,Kettlebright,Snacks,150 g,3.49,2019-03-04
+LM-SN-03,Kettlebright Smoked Paprika Kettle Chips,Kettlebright,Snacks,150 g,3.79,2021-06-07
+LM-SN-04,Kettlebright Sea Salt Kettle Chips Family Pack,Kettlebright,Snacks,300 g,5.99,2020-09-07
+LM-SN-05,Puffwick Cheddar Corn Puffs,Puffwick,Snacks,120 g,2.99,2018-05-07
+LM-SN-06,Puffwick Butter Popcorn,Puffwick,Snacks,90 g,2.49,2018-05-07
+LM-SN-07,Puffwick Sweet and Salty Popcorn,Puffwick,Snacks,90 g,2.69,2022-02-07
+LM-SN-08,Puffwick Peanut Crunch Clusters,Puffwick,Snacks,140 g,3.99,2021-10-04
+LM-SN-09,Kettlebright Lentil Crisps,Kettlebright,Snacks,100 g,3.29,2023-04-03
+LM-SN-10,Puffwick Chili Lime Rice Crackers,Puffwick,Snacks,100 g,2.89,2024-01-15
+LM-SN-11,Kettlebright Honey Roasted Peanuts,Kettlebright,Snacks,200 g,4.49,2020-02-03
+LM-SN-12,Puffwick Barbecue Protein Puffs,Puffwick,Snacks,85 g,3.49,2026-02-02
+LM-BV-01,Brookfizz Lemon Sparkling Water,Brookfizz,Beverages,12 x 355 ml,5.99,2018-04-02
+LM-BV-02,Brookfizz Grapefruit Sparkling Water,Brookfizz,Beverages,12 x 355 ml,5.99,2018-04-02
+LM-BV-03,Brookfizz Raspberry Lime Sparkling Water,Brookfizz,Beverages,12 x 355 ml,6.29,2021-05-03
+LM-BV-04,Brookfizz Ginger Ale,Brookfizz,Beverages,6 x 355 ml,3.99,2019-06-03
+LM-BV-05,Brookfizz Cola Zero,Brookfizz,Beverages,6 x 355 ml,3.99,2020-03-02
+LM-BV-06,Leafmoor Unsweetened Iced Tea,Leafmoor,Beverages,1.5 L,2.79,2018-04-02
+LM-BV-07,Leafmoor Peach Iced Tea,Leafmoor,Beverages,1.5 L,2.99,2018-04-02
+LM-BV-08,Leafmoor Green Tea with Honey,Leafmoor,Beverages,1.5 L,3.19,2022-04-04
+LM-BV-09,Leafmoor Cold Brew Coffee,Leafmoor,Beverages,4 x 250 ml,6.49,2023-06-05
+LM-BV-10,Brookfizz Watermelon Mint Sparkling Water,Brookfizz,Beverages,12 x 355 ml,6.29,2025-05-05
+LM-BK-01,Morrowgrain Rolled Oats,Morrowgrain,Breakfast,1 kg,4.29,2017-01-09
+LM-BK-02,Morrowgrain Steel Cut Oats,Morrowgrain,Breakfast,800 g,4.99,2019-01-07
+LM-BK-03,Morrowgrain Honey Almond Granola,Morrowgrain,Breakfast,500 g,5.49,2018-02-05
+LM-BK-04,Morrowgrain Berry Granola,Morrowgrain,Breakfast,500 g,5.49,2018-02-05
+LM-BK-05,Morrowgrain Peanut Butter Granola Bars,Morrowgrain,Breakfast,6 x 35 g,3.99,2020-08-03
+LM-BK-06,Morrowgrain Oat and Raisin Bars,Morrowgrain,Breakfast,6 x 35 g,3.79,2020-08-03
+LM-BK-07,Morrowgrain Corn Flakes,Morrowgrain,Breakfast,500 g,3.49,2016-09-05
+LM-BK-08,Morrowgrain Cocoa Crisp Cereal,Morrowgrain,Breakfast,400 g,3.99,2019-09-02
+LM-BK-09,Morrowgrain Apple Cinnamon Instant Oat Cups,Morrowgrain,Breakfast,4 x 60 g,4.49,2022-08-01
+LM-BK-10,Morrowgrain High Protein Muesli,Morrowgrain,Breakfast,600 g,6.29,2025-09-01
+LM-SS-01,Larkmoor Kitchen Marinara Sauce,Larkmoor Kitchen,Sauces & Spreads,680 g,3.79,2017-03-06
+LM-SS-02,Larkmoor Kitchen Tomato Basil Sauce,Larkmoor Kitchen,Sauces & Spreads,680 g,3.79,2017-03-06
+LM-SS-03,Larkmoor Kitchen Arrabbiata Sauce,Larkmoor Kitchen,Sauces & Spreads,680 g,3.99,2020-04-06
+LM-SS-04,Larkmoor Kitchen Creamy Peanut Butter,Larkmoor Kitchen,Sauces & Spreads,450 g,3.49,2018-06-04
+LM-SS-05,Larkmoor Kitchen Crunchy Peanut Butter,Larkmoor Kitchen,Sauces & Spreads,450 g,3.49,2018-06-04
+LM-SS-06,Larkmoor Kitchen Strawberry Jam,Larkmoor Kitchen,Sauces & Spreads,340 g,3.29,2018-06-04
+LM-SS-07,Larkmoor Kitchen Apricot Jam,Larkmoor Kitchen,Sauces & Spreads,340 g,3.29,2019-05-06
+LM-SS-08,Larkmoor Kitchen Basil Pesto,Larkmoor Kitchen,Sauces & Spreads,190 g,4.79,2023-03-06

@@ -5,3 +5,10 @@ resources:
     docs_search:
       name: vs-${var.schema}
       endpoint_type: STANDARD
+      permissions:
+        # CI service principal keeps full control of what it deployed.
+        - service_principal_name: ${workspace.current_user.userName}
+          level: CAN_MANAGE
+        # Developer can inspect the endpoint and test retrieval from Claude Code.
+        - user_name: ${var.developer_user}
+          level: CAN_USE

@@ -1,5 +1,5 @@
 # CI/CD for the Larkmoor sales assistant (ADR-0003: GitHub Actions instead of GitLab).
-# Every push and PR: lint, unit tests, bundle validate. Push to main: bundle deploy.
+# Every push and PR: lint, unit tests, bundle validate. Push to main: bundle deploy, then upload source data.
 name: ci
 
 on:
@@ -18,8 +18,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install ruff pytest
@@ -34,7 +34,7 @@ jobs:
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: databricks/setup-cli@main
       - run: databricks bundle validate -t workshop
 
@@ -50,6 +50,8 @@ jobs:
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: databricks/setup-cli@main
       - run: databricks bundle deploy -t workshop
+      # Task 1.5 / ADR-0002: copy data/ into the raw volume and verify names + sizes.
+      - run: python3 scripts/upload_source_data.py --data-dir ../data --target /Volumes/ai_workshop/as1063/raw

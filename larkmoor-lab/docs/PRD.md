@@ -128,6 +128,6 @@ README, this PRD, SAD, project plan, at least 1 ADR, kickoff deck (`docs/*.pptx`
 ## 9. Open questions
 1. ~~My Sigmoid employee ID, which sets `<id>` in every resource name.~~ **Resolved 2026-12-05: `as1063`.** Schema `ai_workshop.as1063`, apps `chat-as1063` and `mcp-as1063`, repo `AlokSingh8489/participant-pack` on GitHub (ADR-0003; the brief's GitLab project is not used).
 2. ~~Which Databricks-hosted Claude endpoint is available?~~ **Resolved 2026-12-05:** Sonnet, Opus and Haiku endpoints are all ready, including `databricks-claude-sonnet-5-5` and `databricks-claude-opus-5-5`. Embeddings: `databricks-gte-large-en` and `databricks-bge-large-en`. SQL warehouse: `7bbe2fca8b4e88bd` (Serverless Starter).
-3. Is the Genie Agents API (conversation API) enabled in the workspace for service principals? *(Open: test in Phase 2.)*
+3. ~~Is the Genie API enabled for service principals?~~ **Partly resolved 2026-12-05:** the Genie spaces API responds for my login and for the deploy service principal. Asking a question through the conversation API is tested once a space exists (Phase 2, task 2.6).
 4. ~~Deployment credential type?~~ **Resolved 2026-12-05:** OAuth M2M service principal `sp-ai-workspace-deploy` from CloudOps, for GitHub Actions secrets only. Runners: GitHub-hosted `ubuntu-latest`.
 5. ~~Where are the source files?~~ **Resolved 2026-12-05:** no shared volume exists; see section 1a and ADR-0002.

@@ -13,6 +13,10 @@ variables:
   schema:
     description: Project schema (Sigmoid employee ID, lowercase)
     default: as1063
+  developer_user:
+    description: >-
+      Workspace login of the developer, given CAN_USE on dev-time resources (e.g. the AI Search endpoint).
+      Set by CI from the GitHub secret DATABRICKS_DEVELOPER_USER; kept out of the repo.
   source_volume_path:
     description: Where CI uploads the source CSVs and PDFs (ADR-0002)
     default: /Volumes/ai_workshop/as1063/raw

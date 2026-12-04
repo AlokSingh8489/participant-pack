@@ -33,6 +33,7 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      BUNDLE_VAR_developer_user: ${{ secrets.DATABRICKS_DEVELOPER_USER }}
     steps:
       - uses: actions/checkout@v5
       - uses: databricks/setup-cli@main
@@ -49,6 +50,7 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      BUNDLE_VAR_developer_user: ${{ secrets.DATABRICKS_DEVELOPER_USER }}
     steps:
       - uses: actions/checkout@v5
       - uses: databricks/setup-cli@main

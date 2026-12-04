@@ -1,0 +1,24 @@
+# Larkmoor sales assistant: Declarative Automation Bundle.
+# Deployed only by CI (.github/workflows/ci.yml) on pushes to main. Never run `bundle deploy` by hand.
+bundle:
+  name: larkmoor-assistant
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for all project objects
+    default: ai_workshop
+  schema:
+    description: Project schema (Sigmoid employee ID, lowercase)
+    default: as1063
+  source_volume_path:
+    description: Where CI uploads the source CSVs and PDFs (ADR-0002)
+    default: /Volumes/ai_workshop/as1063/raw
+
+targets:
+  workshop:
+    default: true
+    workspace:
+      host: https://adb-7405606500222207.7.azuredatabricks.net

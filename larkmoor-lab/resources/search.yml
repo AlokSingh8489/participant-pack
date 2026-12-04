@@ -1,0 +1,7 @@
+# AI Search endpoint (task 1.4). The brief's document index (§4.2, §5) must live on an endpoint;
+# the index itself is added in task 2.5. STANDARD = low-latency queries, right for a small index.
+resources:
+  vector_search_endpoints:
+    docs_search:
+      name: vs-${var.schema}
+      endpoint_type: STANDARD

@@ -1,0 +1,10 @@
+[project]
+name = "larkmoor-assistant"
+version = "0.1.0"
+requires-python = ">=3.9"
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

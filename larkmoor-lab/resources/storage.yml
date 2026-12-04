@@ -1,0 +1,15 @@
+# Schema and raw volume for the project (PRD FR-0a, ADR-0002).
+resources:
+  schemas:
+    larkmoor:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Larkmoor sales assistant (as1063). Managed by the bundle; deploy via GitHub Actions only.
+
+  volumes:
+    raw:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.larkmoor.name}
+      name: raw
+      volume_type: MANAGED
+      comment: Source CSVs and PDFs, uploaded by CI from the repo's data/ folder. Input only.

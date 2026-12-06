@@ -1,0 +1,269 @@
+[
+  {
+    "id": "D1",
+    "type": "documents",
+    "question": "What is the maximum discount the trade promotion policy allows on a Snacks promotion?",
+    "answer": "25%",
+    "sources": [
+      "Trade promotion policy (doc 02) §3.1, p. 2"
+    ],
+    "how": "Read from the maximum discount table"
+  },
+  {
+    "id": "D2",
+    "type": "documents",
+    "question": "What is the shelf life of Puffwick Butter Popcorn?",
+    "answer": "210 days (LM-SN-06, 90 g; counted from the date of manufacture)",
+    "sources": [
+      "Product specification catalog (doc 07), p. 1"
+    ],
+    "how": "Read from the catalog row for LM-SN-06"
+  },
+  {
+    "id": "D3",
+    "type": "documents",
+    "question": "Within how many hours must stores be told about a Class I recall?",
+    "answer": "4 hours",
+    "sources": [
+      "Returns and recall procedure (doc 08, scanned), p. 1"
+    ],
+    "how": "Read from the recall class table (OCR of the scanned page, checked in task 1.2)"
+  },
+  {
+    "id": "D4",
+    "type": "documents",
+    "question": "Which purchase driver did the most shoppers choose in the 2026 consumer research?",
+    "answer": "Taste, chosen by 71% of shoppers",
+    "sources": [
+      "Consumer research summary 2026 (doc 09) §2, p. 1"
+    ],
+    "how": "Highest share in the purchase driver table"
+  },
+  {
+    "id": "T1",
+    "type": "tables",
+    "question": "What was Larkmoor's total net revenue in Q2 FY2026?",
+    "answer": {
+      "net_revenue_usd": "11562551.25"
+    },
+    "sources": [
+      "sales"
+    ],
+    "how": "Sum net_revenue_usd where week_start is in Apr-Jun 2026"
+  },
+  {
+    "id": "T2",
+    "type": "tables",
+    "question": "Which region had the highest net revenue in FY2025, and how much?",
+    "answer": {
+      "region": "South",
+      "net_revenue_usd": "15697931.17"
+    },
+    "sources": [
+      "sales",
+      "stores"
+    ],
+    "how": "Sales joined to stores, week_start in 2025, net revenue grouped by region",
+    "detail": {
+      "South": "15697931.17",
+      "North": "13157641.99",
+      "West": "12012455.01"
+    }
+  },
+  {
+    "id": "T3",
+    "type": "tables",
+    "question": "How many units of Kettlebright Sea Salt Kettle Chips (150 g) were sold in the West region in August 2026?",
+    "answer": {
+      "sku": "LM-SN-01",
+      "units": 11681
+    },
+    "sources": [
+      "sales",
+      "stores",
+      "products"
+    ],
+    "how": "SKU LM-SN-01 (not the 300 g family pack LM-SN-04), West stores, week_start in August 2026"
+  },
+  {
+    "id": "T4",
+    "type": "tables",
+    "question": "Which three products had the highest net revenue in Q1 FY2026?",
+    "answer": [
+      {
+        "rank": 1,
+        "sku": "LM-SN-04",
+        "product_name": "Kettlebright Sea Salt Kettle Chips Family Pack",
+        "pack_size": "300 g",
+        "net_revenue_usd": "499161.37"
+      },
+      {
+        "rank": 2,
+        "sku": "LM-BV-09",
+        "product_name": "Leafmoor Cold Brew Coffee",
+        "pack_size": "4 x 250 ml",
+        "net_revenue_usd": "404657.99"
+      },
+      {
+        "rank": 3,
+        "sku": "LM-BV-03",
+        "product_name": "Brookfizz Raspberry Lime Sparkling Water",
+        "pack_size": "12 x 355 ml",
+        "net_revenue_usd": "393109.84"
+      }
+    ],
+    "sources": [
+      "sales",
+      "products"
+    ],
+    "how": "Net revenue by SKU, week_start in Jan-Mar 2026, top 3",
+    "detail": {
+      "fourth": {
+        "sku": "LM-BV-02",
+        "net_revenue_usd": "389385.94"
+      }
+    }
+  },
+  {
+    "id": "B1",
+    "type": "both",
+    "question": "Which promotions that started in Q2 FY2026 broke the trade promotion policy, and which rule did each break?",
+    "answer": [
+      {
+        "promo_id": "PR-2026-022",
+        "sku": "LM-BV-04",
+        "product_name": "Brookfizz Ginger Ale",
+        "region": "North",
+        "start_date": "2026-04-20",
+        "end_date": "2026-05-03",
+        "rules_broken": [
+          "§3.1 maximum discount: 25% > 20% for Beverages"
+        ]
+      },
+      {
+        "promo_id": "PR-2026-028",
+        "sku": "LM-BK-06",
+        "product_name": "Morrowgrain Oat and Raisin Bars",
+        "region": "South",
+        "start_date": "2026-05-04",
+        "end_date": "2026-06-14",
+        "rules_broken": [
+          "§3.2 maximum duration: 42 days > 28 days"
+        ]
+      }
+    ],
+    "sources": [
+      "promotions",
+      "products",
+      "Trade promotion policy (doc 02) §3.1-3.3, p. 2"
+    ],
+    "how": "Promotions with start_date in Apr-Jun 2026 checked against §3.1 (max discount by category), §3.2 (max 28 days, start to end inclusive) and §3.3 (overlap: same sku and region, overlapping dates). §3.4 (6-week request notice) cannot be checked: the data has no request dates.",
+    "detail": {
+      "promotions_checked": 20,
+      "breaches_by_rule": {
+        "§3.1": 1,
+        "§3.2": 1,
+        "§3.3": 0
+      }
+    }
+  },
+  {
+    "id": "B2",
+    "type": "both",
+    "question": "How much net revenue came from products containing peanuts in Q2 FY2026?",
+    "answer": {
+      "net_revenue_usd": "1207292.82",
+      "skus": [
+        "LM-BK-05",
+        "LM-SN-08",
+        "LM-SN-11",
+        "LM-SS-04",
+        "LM-SS-05"
+      ]
+    },
+    "sources": [
+      "sales",
+      "Product specification catalog (doc 07), pp. 1-3 (allergen column)"
+    ],
+    "how": "Peanut products from the catalog's allergen column, then net revenue where week_start is in Apr-Jun 2026",
+    "detail": {
+      "LM-BK-05": "173668.72",
+      "LM-SN-08": "357970.83",
+      "LM-SN-11": "388848.56",
+      "LM-SS-04": "136364.77",
+      "LM-SS-05": "150439.94"
+    }
+  },
+  {
+    "id": "B3",
+    "type": "both",
+    "question": "Which products are listed above their category's list price ceiling?",
+    "answer": [
+      {
+        "sku": "LM-BK-10",
+        "product_name": "Morrowgrain High Protein Muesli",
+        "category": "Breakfast",
+        "list_price_usd": "6.29",
+        "ceiling_usd": "6.00"
+      },
+      {
+        "sku": "LM-BV-09",
+        "product_name": "Leafmoor Cold Brew Coffee",
+        "category": "Beverages",
+        "list_price_usd": "6.49",
+        "ceiling_usd": "6.30"
+      },
+      {
+        "sku": "LM-SN-04",
+        "product_name": "Kettlebright Sea Salt Kettle Chips Family Pack",
+        "category": "Snacks",
+        "list_price_usd": "5.99",
+        "ceiling_usd": "5.50"
+      },
+      {
+        "sku": "LM-SS-08",
+        "product_name": "Larkmoor Kitchen Basil Pesto",
+        "category": "Sauces & Spreads",
+        "list_price_usd": "4.79",
+        "ceiling_usd": "4.50"
+      }
+    ],
+    "sources": [
+      "products",
+      "Pricing and price ladder guidelines (doc 03) §2, p. 1"
+    ],
+    "how": "list_price_usd compared with the category ceiling per pack"
+  },
+  {
+    "id": "B4",
+    "type": "both",
+    "question": "What volume rebate does Northline Distribution earn for Q2 FY2026?",
+    "answer": {
+      "qualifying_volume_usd": "2393649.38",
+      "rebate_rate": "2.0%",
+      "rebate_usd": "47872.99"
+    },
+    "sources": [
+      "sales",
+      "stores",
+      "distributors",
+      "Distribution agreement: Northline Distribution (doc 04) §4.1-4.3, p. 2"
+    ],
+    "how": "Net revenue (after promotional discounts) of all stores whose distributor_id is D01, incl. Larkmoor Online North (ST-058), week_start in Apr-Jun 2026; the tier's rate applies to all of it",
+    "detail": {
+      "distributor": "Northline Distribution",
+      "stores": 11,
+      "includes_online_store": true,
+      "volume_without_online_north_usd": "1427030.07",
+      "rate_without_online_north": "0.0%"
+    }
+  },
+  {
+    "id": "X1",
+    "type": "decline",
+    "question": "Which competitor sells the most kettle chips in the West region?",
+    "answer": "DECLINE: no competitor data in the documents or the tables",
+    "sources": [],
+    "how": "Sales data covers only Larkmoor's own products; no document reports competitor sales"
+  }
+]

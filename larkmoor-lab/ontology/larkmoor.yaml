@@ -1,0 +1,430 @@
+# Larkmoor Foods ontology (ADR-0004, SAD section 3.1a). One place for the business vocabulary.
+#
+# What lives HERE: aliases people use, metric definitions, fiscal rules, pointers from each rule to the
+# document that defines it, and what the assistant cannot answer.
+# What does NOT live here:
+#   - Entities that exist in the data (products, stores, distributors, promotions, brands, categories,
+#     retailers, regions, channels, formats, mechanics, fiscal quarters and years). The pipeline generates
+#     them from bronze and gold (src/pipeline/ontology.sql), so they cannot drift from the data.
+#   - Rule VALUES (limits, ceilings, tiers, rates, targets). Pointers only: the agent retrieves the value
+#     from the document and cites it (ADR-0001, ADR-0004 decision 2). A test fails on % or $ amounts here.
+#
+# Built into: ont_metrics, ont_rule_references, ont_out_of_scope, and the ont_yaml_* inputs of
+# ont_entities, ont_synonyms and ont_relationships (src/pipeline/ontology_yaml.py).
+
+version: 1
+
+# ---------------------------------------------------------------------------------------------------
+# The document library (data/pdfs). Page counts are checked against the PDFs by tests/test_ontology.py.
+documents:
+  - id: DOC-01
+    title: Company overview and FY2026 strategy
+    file: 01-company-overview-and-fy2026-strategy.pdf
+    pages: 2
+    owner: Office of the Chief Executive
+    about: About Larkmoor, brands and their categories, FY2025 net revenue by region, FY2026 growth targets by category, FY2026 strategy
+  - id: DOC-02
+    title: Trade promotion policy
+    file: 02-trade-promotion-policy.pdf
+    pages: 2
+    owner: Commercial Finance
+    about: Promotion definitions, maximum discount by category, maximum duration, one promotion at a time, approval, audit and breach reporting
+  - id: DOC-03
+    title: Pricing and price ladder guidelines
+    file: 03-pricing-and-price-ladder-guidelines.pdf
+    pages: 2
+    owner: Category Management
+    about: List price ceilings by category, price ladder within a brand, price endings, notice for price changes, responsibilities
+  - id: DOC-04
+    title: "Distribution agreement: Northline Distribution"
+    file: 04-distribution-agreement-northline.pdf
+    pages: 2
+    owner: Signed by the Chief Commercial Officer and Northline's Managing Director
+    about: Northline (D01) only. Term, territory incl. Larkmoor Online North fulfilment, delivery and payment terms, quarterly volume rebate
+  - id: DOC-05
+    title: "Quarterly business review: Q3 FY2026"
+    file: 05-quarterly-business-review-q3-fy2026.pdf
+    pages: 2
+    owner: Finance and Commercial teams
+    about: Q3 FY2026 headline, net revenue by region vs Q3 FY2025, top products, promotions, launches and packaging, Q4 FY2026 priorities
+  - id: DOC-06
+    title: Snacks category plan 2026
+    file: 06-snacks-category-plan-2026.pdf
+    pages: 1
+    owner: Category Management, Snacks
+    about: Snacks position, FY2026 Snacks targets by region, the LM-SN-12 launch, Snacks promotions, in-store ranging, tracking
+  - id: DOC-07
+    title: Product specification catalog
+    file: 07-product-specification-catalog.pdf
+    pages: 3
+    owner: Quality Assurance
+    about: Per product (SKU) pack size, shelf life in days, allergens, storage and case size. Snacks on page 1; Beverages and LM-BK-01 to LM-BK-06 on page 2; LM-BK-07 to LM-BK-10 and Sauces & Spreads on page 3
+  - id: DOC-08
+    title: Returns and recall procedure
+    file: 08-returns-and-recall-procedure.pdf
+    pages: 1
+    owner: ""
+    scanned: true
+    about: Scanned document (text comes from OCR). Returns and recall procedure, including recall classes and how quickly stores must be told
+  - id: DOC-09
+    title: Consumer research summary 2026
+    file: 09-consumer-research-summary-2026.pdf
+    pages: 2
+    owner: Consumer Insights
+    about: June 2026 shopper survey. Method, purchase drivers, prompted brand awareness, net promoter score by brand, online grocery shopping
+  - id: DOC-10
+    title: Packaging and sustainability commitments
+    file: 10-packaging-and-sustainability-commitments.pdf
+    pages: 2
+    owner: Operations
+    about: Commitments, current pack and recyclability by product group and SKU, packaging changes and dates, next steps
+
+# ---------------------------------------------------------------------------------------------------
+# Aliases people use, per entity type and entity id (the id as it appears in the data or above).
+# Names, codes and quarter spellings ("Q2 2026", "FY26") are added automatically by the pipeline.
+aliases:
+  Distributor:
+    D01: [Northline]
+    D02: [Lakeshore, Lakeshore Supply]
+    D03: [Southgate]
+    D04: [Gulfway]
+    D05: [Westrange]
+    D06: [Sierra Peak]
+  Store:
+    ST-058: [online shop North, online store North, North online store, Larkmoor Online in the North]
+    ST-059: [online shop South, online store South, South online store, Larkmoor Online in the South]
+    ST-060: [online shop West, online store West, West online store, Larkmoor Online in the West]
+  Product:
+    LM-SN-01: [sea salt chips 150g, sea salt chips 150 g, sea salt kettle chips 150g]
+    LM-SN-04: [sea salt chips 300g, sea salt chips family pack, sea salt family pack]
+    LM-SN-02: [salt and vinegar chips]
+    LM-SN-03: [smoked paprika chips]
+    LM-SN-05: [cheddar puffs, corn puffs]
+    LM-SN-06: [butter popcorn]
+    LM-SN-07: [sweet and salty popcorn]
+    LM-SN-08: [peanut crunch clusters, peanut clusters]
+    LM-SN-09: [lentil crisps]
+    LM-SN-10: [rice crackers, chili lime crackers]
+    LM-SN-11: [honey roasted peanuts]
+    LM-SN-12: [protein puffs, barbecue puffs, bbq puffs]
+    LM-BV-04: [ginger ale]
+    LM-BV-05: [cola zero]
+    LM-BV-08: [green tea]
+    LM-BV-09: [cold brew, cold brew coffee]
+    LM-BV-10: [watermelon mint water, watermelon sparkling water]
+    LM-BK-01: [rolled oats]
+    LM-BK-02: [steel cut oats]
+    LM-BK-05: [peanut butter granola bars, peanut butter bars]
+    LM-BK-06: [oat and raisin bars]
+    LM-BK-07: [corn flakes, cornflakes]
+    LM-BK-08: [cocoa crisp cereal, cocoa cereal]
+    LM-BK-09: [instant oat cups, oat cups]
+    LM-BK-10: [protein muesli, muesli]
+    LM-SS-04: [creamy peanut butter]
+    LM-SS-05: [crunchy peanut butter]
+    LM-SS-08: [pesto, basil pesto]
+  Category:
+    Snacks: [snack, salty snacks]
+    Beverages: [drinks, beverage]
+    Breakfast: [cereal, cereals, breakfast cereals]
+    Sauces & Spreads: [sauces, spreads, sauces and spreads, condiments]
+  Region:
+    North: [northern region, the north]
+    South: [southern region, the south]
+    West: [western region, the west]
+  Channel:
+    E-commerce: [ecommerce, online channel, web shop]
+    Retail: [retail partners, partner stores, in-store]
+  Mechanic:
+    Temporary price reduction: [TPR, price cut, price reduction]
+    Multi-buy: [multibuy, multi buy]
+    Feature and display: [display, feature]
+  FiscalQuarter:
+    # Relative terms: valid while the data ends with the week of 2026-09-28.
+    Q3 FY2026: [latest quarter, last quarter, most recent quarter]
+  FiscalYear:
+    FY2025: [last year, last full year]
+    FY2026: [this year, current year]
+
+# Terms that genuinely mean more than one entity. The assistant answers for each (labelled) or asks.
+ambiguous_terms:
+  - term: sea salt chips
+    type: Product
+    ids: [LM-SN-01, LM-SN-04]
+    guidance: Two pack sizes of Kettlebright Sea Salt Kettle Chips (150 g and the 300 g family pack). Answer for both, labelled, or ask which.
+  - term: peanut butter
+    type: Product
+    ids: [LM-SS-04, LM-SS-05]
+    guidance: Creamy and crunchy Larkmoor Kitchen peanut butter. Answer for both, labelled, or ask which.
+  - term: iced tea
+    type: Product
+    ids: [LM-BV-06, LM-BV-07]
+    guidance: Leafmoor Unsweetened and Peach Iced Tea.
+  - term: granola
+    type: Product
+    ids: [LM-BK-03, LM-BK-04]
+    guidance: Morrowgrain Honey Almond and Berry Granola. Not the granola bars (LM-BK-05).
+  - term: oats
+    type: Product
+    ids: [LM-BK-01, LM-BK-02]
+    guidance: Morrowgrain Rolled and Steel Cut Oats. Not the instant oat cups (LM-BK-09).
+  - term: online stores
+    type: Store
+    ids: [ST-058, ST-059, ST-060]
+    guidance: Larkmoor Online has one store per region; each is fulfilled by one distributor (North D01, South D03, West D05).
+
+# ---------------------------------------------------------------------------------------------------
+# Metrics: defined once. The metric view (task 2.2c stage 2), Genie and the prompt use these definitions.
+metrics:
+  - id: net_revenue
+    name: Net revenue
+    definition: Revenue after promotional discounts (gross revenue minus discount). This is what "revenue", "sales" and "sales value" mean unless gross is asked for.
+    unit: USD
+    source_table: gold_sales_enriched
+    expression: SUM(net_revenue_usd)
+    synonyms: [revenue, sales, sales value, net sales, turnover]
+  - id: gross_revenue
+    name: Gross revenue
+    definition: Revenue before promotional discounts.
+    unit: USD
+    source_table: gold_sales_enriched
+    expression: SUM(gross_revenue_usd)
+    synonyms: [gross sales, revenue before discounts]
+  - id: discount
+    name: Promotional discount
+    definition: Discount given under promotions (gross minus net). Zero outside promotions.
+    unit: USD
+    source_table: gold_sales_enriched
+    expression: SUM(discount_usd)
+    synonyms: [discounts, promo discount, discount given]
+  - id: units
+    name: Units sold
+    definition: Packs sold. "Volume" means units, except for distributor rebates, where it means qualifying volume.
+    unit: packs
+    source_table: gold_sales_enriched
+    expression: SUM(units)
+    synonyms: [units, packs, packs sold, quantity, volume]
+  - id: promo_share
+    name: Promotional share of net revenue
+    definition: Share of net revenue sold under a promotion.
+    unit: ratio
+    source_table: gold_sales_enriched
+    expression: SUM(CASE WHEN is_promo THEN net_revenue_usd ELSE 0 END) / SUM(net_revenue_usd)
+    synonyms: [promo share, share on promotion, promotional share]
+  - id: avg_net_price
+    name: Average net price per pack
+    definition: Net revenue divided by units sold.
+    unit: USD per pack
+    source_table: gold_sales_enriched
+    expression: SUM(net_revenue_usd) / SUM(units)
+    synonyms: [average selling price, ASP, average price]
+  - id: qualifying_volume
+    name: Distributor qualifying volume
+    definition: Net revenue after promotional discounts for all stores a distributor supplies in a quarter, including the Larkmoor Online orders it fulfils. Defined in the Northline agreement; the rebate tiers are read from the same document.
+    unit: USD
+    source_table: gold_distributor_quarterly_volume
+    expression: SUM(qualifying_net_revenue_usd)
+    synonyms: [qualifying volume, rebate volume, distributor volume]
+    document: DOC-04
+    section: "4.1"
+    page: "2"
+
+# ---------------------------------------------------------------------------------------------------
+fiscal:
+  financial_year: The financial year is the calendar year (FY2026 = 1 January to 31 December 2026).
+  week_rule: Weeks start on Monday. A week counts entirely in the month, quarter and year of its week_start, even when it ends in the next period.
+  quarter_label: Q<number> FY<year>, e.g. Q2 FY2026
+  data_first_week: "2025-01-06"
+  data_last_week: "2026-09-28"
+  latest_quarter: Q3 FY2026
+  note: FY2026 has data for Q1 to Q3 only. There is no data for Q4 FY2026 or later.
+
+# ---------------------------------------------------------------------------------------------------
+# Where each rule, target or reference fact lives. POINTERS ONLY: never the value.
+# applies_to: entity type and ids (ALL = every entity of that type).
+# compare_with: the gold table and column the value is checked against, or none when the data cannot show it.
+rule_references:
+  - id: RULE-PROMO-MAX-DISCOUNT
+    kind: policy_rule
+    rule: Maximum promotion discount for each product category
+    applies_to: {type: Category, ids: [ALL]}
+    document: DOC-02
+    section: "3.1"
+    page: "2"
+    search_hint: trade promotion policy maximum discount by category
+    compare_with: gold_promotions_enriched.discount_pct (per category)
+  - id: RULE-PROMO-MAX-DURATION
+    kind: policy_rule
+    rule: Maximum promotion duration
+    applies_to: {type: Promotion, ids: [ALL]}
+    document: DOC-02
+    section: "3.2"
+    page: "2"
+    search_hint: trade promotion policy maximum duration consecutive weeks
+    compare_with: gold_promotions_enriched.duration_days
+  - id: RULE-PROMO-ONE-AT-A-TIME
+    kind: policy_rule
+    rule: One promotion at a time per product and region
+    applies_to: {type: Promotion, ids: [ALL]}
+    document: DOC-02
+    section: "3.3"
+    page: "2"
+    search_hint: one promotion at a time product region
+    compare_with: gold_promotions_enriched.overlaps_other_promo
+  - id: RULE-PROMO-APPROVAL
+    kind: policy_rule
+    rule: Promotion request lead time and approvals
+    applies_to: {type: Promotion, ids: [ALL]}
+    document: DOC-02
+    section: "3.4"
+    page: "2"
+    search_hint: promotion requests calendar approval Category Manager Finance Business Partner
+    compare_with: none (the data has no request or approval dates, so this rule cannot be checked)
+  - id: RULE-PROMO-BREACH-REPORTING
+    kind: policy_rule
+    rule: A breach is reported in the quarter in which the promotion starts; no exceptions
+    applies_to: {type: Promotion, ids: [ALL]}
+    document: DOC-02
+    section: "3.5, 4"
+    page: "2"
+    search_hint: breach no exceptions audit quarter promotion starts
+    compare_with: gold_promotions_enriched.start_fiscal_quarter
+  - id: RULE-PROMO-DEFINITIONS
+    kind: definition
+    rule: Definitions of promotion, discount, mechanic and duration
+    applies_to: {type: Promotion, ids: [ALL]}
+    document: DOC-02
+    section: "2"
+    page: "1"
+    search_hint: trade promotion definitions duration inclusive Monday Sunday
+    compare_with: gold_promotions_enriched.duration_days
+  - id: RULE-LIST-PRICE-CEILING
+    kind: policy_rule
+    rule: List price ceiling per pack for each category
+    applies_to: {type: Category, ids: [ALL]}
+    document: DOC-03
+    section: "2"
+    page: "1"
+    search_hint: list price ceiling per pack by category
+    compare_with: gold_products.list_price_usd (per category)
+  - id: RULE-PRICE-LADDER
+    kind: policy_rule
+    rule: Within a brand a larger pack costs less per gram or milliliter; allowed price endings; pricing of new products
+    applies_to: {type: Brand, ids: [ALL]}
+    document: DOC-03
+    section: "3"
+    page: "1"
+    search_hint: price ladder larger pack less per gram price endings
+    compare_with: gold_products.price_per_100_base_usd and list_price_usd
+  - id: RULE-PRICE-CHANGE-NOTICE
+    kind: policy_rule
+    rule: Notice periods for list price changes
+    applies_to: {type: Product, ids: [ALL]}
+    document: DOC-03
+    section: "4"
+    page: "1"
+    search_hint: list price increase notice days decrease
+    compare_with: none (the data has no price history)
+  - id: RULE-REBATE-QUALIFYING-VOLUME
+    kind: definition
+    rule: What counts as a distributor's qualifying volume
+    applies_to: {type: Distributor, ids: [D01]}
+    document: DOC-04
+    section: "4.1"
+    page: "2"
+    search_hint: qualifying volume net revenue stores supplied Larkmoor Online orders
+    compare_with: gold_distributor_quarterly_volume.qualifying_net_revenue_usd
+  - id: RULE-REBATE-TIERS
+    kind: policy_rule
+    rule: Quarterly volume rebate tiers and how the rate applies
+    applies_to: {type: Distributor, ids: [D01]}
+    document: DOC-04
+    section: "4.2, 4.3"
+    page: "2"
+    search_hint: volume rebate tier rate quarterly qualifying volume
+    compare_with: gold_distributor_quarterly_volume.qualifying_net_revenue_usd
+  - id: RULE-NORTHLINE-SERVICE-PAYMENT
+    kind: reference
+    rule: Northline delivery, on-time-in-full aim and payment terms
+    applies_to: {type: Distributor, ids: [D01]}
+    document: DOC-04
+    section: "2, 3"
+    page: "1"
+    search_hint: Northline delivery hours on time in full payment days interest
+    compare_with: none (no delivery or invoice data)
+  - id: REF-PRODUCT-SPECIFICATIONS
+    kind: reference
+    rule: Shelf life, allergens, storage and case size of each product
+    applies_to: {type: Product, ids: [ALL]}
+    document: DOC-07
+    section: ""
+    page: "1-3"
+    search_hint: product specification shelf life allergens storage
+    compare_with: none (not in the data)
+  - id: RULE-RECALL-NOTIFICATION
+    kind: policy_rule
+    rule: Returns, recall classes and how quickly stores must be told
+    applies_to: {type: Store, ids: [ALL]}
+    document: DOC-08
+    section: ""
+    page: "1"
+    search_hint: recall class notify stores hours returns
+    compare_with: none (not in the data)
+  - id: REF-GROWTH-TARGETS
+    kind: target
+    rule: FY2026 net revenue growth targets by category
+    applies_to: {type: Category, ids: [ALL]}
+    document: DOC-01
+    section: "4"
+    page: "2"
+    search_hint: FY2026 growth target by category
+    compare_with: gold_revenue_by_period.net_revenue_usd (FY2026 vs FY2025)
+  - id: REF-SNACKS-REGIONAL-TARGETS
+    kind: target
+    rule: FY2026 Snacks net revenue targets by region
+    applies_to: {type: Category, ids: [Snacks]}
+    document: DOC-06
+    section: "2"
+    page: "1"
+    search_hint: Snacks FY2026 regional targets net revenue
+    compare_with: gold_revenue_by_period.net_revenue_usd (Snacks, by region)
+  - id: REF-CONSUMER-RESEARCH
+    kind: reference
+    rule: Shopper purchase drivers, brand awareness and net promoter score
+    applies_to: {type: Brand, ids: [ALL]}
+    document: DOC-09
+    section: "2, 3, 4"
+    page: "1-2"
+    search_hint: consumer research purchase drivers awareness net promoter score
+    compare_with: none (survey results, not in the data)
+  - id: REF-PACKAGING
+    kind: reference
+    rule: Current pack, recyclability and packaging changes by product group
+    applies_to: {type: Product, ids: [ALL]}
+    document: DOC-10
+    section: "2"
+    page: "1-2"
+    search_hint: packaging recyclable product group change date
+    compare_with: none (not in the data)
+
+# ---------------------------------------------------------------------------------------------------
+# Questions the assistant must decline (or answer only in part) instead of guessing.
+out_of_scope:
+  - topic: Competitors and market share
+    reason: No competitor or market data in the tables or documents.
+    examples: ["Which competitor sells the most kettle chips in the West?", "What is our market share in Snacks?"]
+  - topic: Forecasts and predictions
+    reason: There is no forecast. Targets exist in documents (DOC-01 section 4, DOC-06 section 2) and can be compared with actuals, but not projected.
+    examples: ["What will Q4 FY2026 revenue be?", "Forecast Snacks sales for next year"]
+  - topic: Costs, margins and profit
+    reason: The data has revenue and discounts only, no costs.
+    examples: ["What is the gross margin on Brookfizz?", "Which product is most profitable?"]
+  - topic: Periods without data
+    reason: Sales data runs from the week of 2025-01-06 to the week of 2026-09-28. Q4 FY2026 and later have no data.
+    examples: ["What were sales in October 2026?", "Compare 2024 with 2025"]
+  - topic: Rebates for distributors other than Northline
+    reason: Only the Northline (D01) agreement is in the library. Qualifying volume can be shown for every distributor, but a rebate only for D01.
+    examples: ["What rebate does Southgate earn in Q2 FY2026?"]
+  - topic: Stock, deliveries and invoices
+    reason: Not in the tables or documents (the Northline agreement mentions stock data, but it is not provided).
+    examples: ["How much stock does Northline hold?", "Which invoices are overdue?"]

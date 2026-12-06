@@ -62,8 +62,8 @@ All of this is built as bundle resources and deployed by CI, never by hand.
 **2b. Documents**, as the brief requires (section 4 item 2, section 5 "Document processing"): *parse all 10 PDFs with `ai_parse_document`, keep a chunk table in your schema, and index it with Databricks AI Search using a Databricks-hosted embedding model.*
 | # | Task | Input → output | Done when | Status |
 |---|---|---|---|---|
-| 2.3 | **Parse PDFs** with `ai_parse_document`, including the scanned doc 08 (OCR checked in 1.2) | `raw/pdfs/*.pdf` → `docs_parsed` | 10 rows, no `error_status`, page counts match the PDFs | 🔄 PR open |
-| 2.4 | **Chunk** into page-aware chunks that keep `doc_title` and `page`, and keep tables whole. **Tag each chunk with the ontology entities it mentions** (`entity_ids`, `categories`) | `docs_parsed` → `docs_chunks` (Change Data Feed on) | Every document has chunks; doc 08 is not empty; no chunk crosses a page; every rule pointer in `ont_rule_references` resolves to an existing doc and page; doc 07's product chunks carry their SKUs | ⏳ |
+| 2.3 | **Parse PDFs** with `ai_parse_document`, including the scanned doc 08 (OCR checked in 1.2) | `raw/pdfs/*.pdf` → `docs_parsed` | 10 rows, no `error_status`, page counts match the PDFs | ✅ 2026-12-07: PR #15 merged; live docs_parsed has 10 rows, P1–P5 pass, page counts match, no errors, doc 08 OCR 1,864 chars; all columns commented |
+| 2.4 | **Chunk** into page-aware chunks that keep `doc_title` and `page`, and keep tables whole. **Tag each chunk with the ontology entities it mentions** (`entity_ids`, `categories`) | `docs_parsed` → `docs_chunks` (Change Data Feed on) | Every document has chunks; doc 08 is not empty; no chunk crosses a page; every rule pointer in `ont_rule_references` resolves to an existing doc and page; doc 07's product chunks carry their SKUs | 🔄 PR open |
 | 2.5 | **AI Search index**: Delta Sync on `docs_chunks` with `databricks-gte-large-en`, on endpoint `vs-as1063`, with `doc_id` and `entity_ids` filterable | `docs_chunks` → index | Index ONLINE; D1–D4 return the right document and page in the top 3 | ⏳ |
 
 **2c. Agents**

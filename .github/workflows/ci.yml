@@ -1,5 +1,5 @@
 # CI/CD for the Larkmoor sales assistant (ADR-0003: GitHub Actions instead of GitLab).
-# Every push and PR: lint, unit tests, bundle validate. Push to main: bundle deploy, then upload source data.
+# Every push and PR: lint, unit tests, bundle validate. Push to main: bundle deploy, upload source data, run the pipeline.
 name: ci
 
 on:
@@ -57,3 +57,5 @@ jobs:
       - run: databricks bundle deploy -t workshop
       # Task 1.5 / ADR-0002: copy data/ into the raw volume and verify names + sizes.
       - run: python3 scripts/upload_source_data.py --data-dir ../data --target /Volumes/ai_workshop/as1063/raw
+      # Task 2.1+: refresh bronze (and later gold) tables; fails if any expectation fails.
+      - run: databricks bundle run -t workshop larkmoor_pipeline

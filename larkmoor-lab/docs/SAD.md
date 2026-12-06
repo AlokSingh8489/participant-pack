@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Draft v0.1 |
-| Related | [PRD](PRD.md), [Project plan](project-plan.md), [ADR-0001](adr/0001-cross-source-questions.md), [ADR-0002](adr/0002-source-data-delivery.md) |
+| Related | [PRD](PRD.md), [Project plan](project-plan.md), [ADR-0001](adr/0001-cross-source-questions.md), [ADR-0002](adr/0002-source-data-delivery.md), [ADR-0003](adr/0003-github-instead-of-gitlab.md), [ADR-0004](adr/0004-ontology-layer.md) |
 
 ## 1. Context
 
@@ -119,10 +119,46 @@ These tables store **facts only**. Policy thresholds (max discount, price ceilin
 - every row has a non-null `category`, `region` and `distributor_id`
 - the total of `net_revenue_usd` is unchanged from bronze to gold
 
+### 3.1a Ontology and semantic layer ([ADR-0004](adr/0004-ontology-layer.md))
+
+One curated file, `larkmoor-lab/ontology/larkmoor.yaml`, defines Larkmoor's business vocabulary. The pipeline turns it into tables, and every consumer reads the same definitions.
+
+```mermaid
+flowchart LR
+  Y[ontology/larkmoor.yaml<br/>aliases · relationships · metrics<br/>fiscal periods · rule pointers · out of scope]
+  B[bronze tables<br/>products · stores · distributors] --> E[ont_entities]
+  Y --> E & S[ont_synonyms] & R[ont_relationships] & M[ont_metrics] & RR[ont_rule_references]
+  G[gold_sales_enriched] --> MV[mv_sales_metrics<br/>UC metric view]
+  M -.definitions.-> MV
+  S & MV --> GN[Genie space]
+  S --> CH[chunk entity tags in docs_chunks] --> VS[(AI Search index)]
+  RR & S & M --> SP[agent system prompt<br/>compact ontology]
+  MV --> DB[dashboard]
+```
+
+| Part | Contents | Built how | Used by |
+|---|---|---|---|
+| `ont_entities` | One row per entity: type (Product, Brand, Category, Store, Retailer, Region, Channel, Distributor, Promotion, Mechanic, FiscalPeriod, Document, PolicyRule), id, canonical name | Product, store, distributor and promotion rows **generated from bronze** (so they cannot drift from the data); the rest from the YAML | Genie, prompt, tests |
+| `ont_synonyms` | alias → entity id, e.g. "Northline" → `D01`, "Larkmoor Online North" / "online shop North" → `ST-058`, "sea salt chips 150g" → `LM-SN-01`, "Sauces" → `Sauces & Spreads` | Auto aliases (product name, brand + name, name + pack size) plus curated aliases in the YAML | Genie synonyms and value lookup; chunk tagging |
+| `ont_relationships` | Product → Category / Brand; Store → Region / Channel / Distributor; Promotion → Product / Region; PolicyRule → Category or Distributor | From bronze keys and the YAML | Genie instructions, prompt |
+| `ont_metrics` | Metric definitions: net revenue (the default meaning of "revenue" and "sales"), gross revenue, discount, units, promo share, distributor qualifying volume (doc 04 §4.1) | YAML | Metric view, Genie instructions, prompt |
+| `ont_rule_references` | **Pointers only, no values** ([ADR-0004](adr/0004-ontology-layer.md) decision 2): rule → document, section, page and search hint. E.g. *max promo discount by category → doc 02 §3.1 p.2*, *max promo duration → doc 02 §3.2 p.2*, *one promo at a time → doc 02 §3.3 p.2*, *list price ceiling → doc 03 §2 p.1*, *volume rebate tiers → doc 04 §4.2 p.2*, *allergens → doc 07* | YAML | Agent prompt: search the right document and cite it |
+| Fiscal periods | FY = calendar year; a week belongs to the month, quarter and year of `week_start`; data runs from 2025-01-06 to the week starting 2026-09-28 ("latest" = Q3 FY2026) | YAML → gold calendar columns | Genie, prompt |
+| Out of scope | Competitors, market share, forecasts, costs and margins, data after Sep 2026 | YAML | Prompt: decline instead of guessing |
+| `mv_sales_metrics` | **UC metric view** over `gold_sales_enriched`: dimensions (fiscal year, quarter and month; region; channel; category; brand; product; distributor; is_promo) and measures (net revenue, gross revenue, discount, units, promo share) | `CREATE VIEW … WITH METRICS LANGUAGE YAML` run by a bundle job that CI starts (bundles have no metric view resource). Fallback: gold columns plus Genie instructions | Genie, dashboard |
+
+**Rule values are never stored** in the ontology or gold. The agent reads the pointer, retrieves the value from the document and cites the page ([ADR-0001](adr/0001-cross-source-questions.md)).
+
+**Tests:**
+- every SKU, store and distributor in the data has an entity
+- no alias maps to two entities
+- every rule pointer's document and page exist in `docs_chunks`
+- the metric view's net revenue equals `gold_sales_enriched`
+
 ### 3.2 Document layer
 1. `ai_parse_document(content)` over `read_files('/Volumes/ai_workshop/as1063/raw/pdfs', format => 'binaryFile')` → `docs_parsed` (1 row per document, with elements and page numbers).
-2. Explode to page-level text, then split into chunks of about 600 tokens with about 80 tokens of overlap that never cross a page. Tables stay whole where possible. Result: `docs_chunks(chunk_id, doc_id, doc_title, page, text)`. Change Data Feed is turned on.
-3. AI Search Delta Sync index on `text`, returning `doc_title` and `page` for citations.
+2. Explode to page-level text, then split into chunks of about 600 tokens with about 80 tokens of overlap that never cross a page. Tables stay whole where possible. Each chunk is tagged with the ontology entities it mentions (alias match against `ont_synonyms`). Result: `docs_chunks(chunk_id, doc_id, doc_title, page, text, entity_ids, categories)`. Change Data Feed is turned on.
+3. AI Search Delta Sync index on `text`, returning `doc_title` and `page` for citations. `doc_id` and `entity_ids` are filterable, so a search can be limited to doc 07 or to a set of SKUs.
 4. Check: every document has at least 1 chunk, and document 08 produces non-empty text (an OCR sanity test).
 
 ### 3.3 Chatbot agent (`chat-<id>`)
@@ -134,6 +170,7 @@ These tables store **facts only**. Policy thresholds (max discount, price ceilin
   2. For "both" questions, first retrieve the rule or threshold from the documents, then ask Genie a question with the thresholds written in explicitly ("promotions starting in Q2 FY2026 where category = Snacks and discount_pct > 25 …").
   3. Cite every fact with `[Doc title, p. N]` or `[table: gold_…]`.
   4. If neither tool returns relevant evidence, say "I don't have that information". Never answer from general knowledge.
+  5. Use the compact ontology in the prompt (built from the YAML at deploy time) to resolve names to IDs, pick the right metric and fiscal period, find the governing document through `ont_rule_references`, and decline anything on the out-of-scope list. **Still exactly 2 tools.**
 - **Serving**: MLflow agent server → `POST /responses` plus the template's chat UI. MLflow tracing is on.
 
 ### 3.4 MCP server (`mcp-<id>`)
@@ -159,8 +196,10 @@ participant-pack/                 # GitHub repo (ADR-0003)
 └── larkmoor-lab/                 # bundle root
 ├── databricks.yml                # bundle, 1 target
 ├── resources/                    # pipeline, jobs, apps, dashboard, genie, permissions
+├── ontology/larkmoor.yaml       # ADR-0004 single source of vocabulary
 ├── src/
-│   ├── pipeline/                 # Lakeflow SQL (bronze, gold)
+│   ├── pipeline/                 # Lakeflow SQL (bronze, gold, ontology tables)
+│   ├── semantic/                 # metric view DDL, run by a bundle job
 │   ├── docs_ingest/              # parse + chunk + index job
 │   ├── larkmoor_tools/           # shared retrieval + Genie clients
 │   ├── chat_app/                 # agent template app

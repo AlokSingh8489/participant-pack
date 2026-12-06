@@ -4,6 +4,7 @@
 |---|---|
 | Status | Proposed |
 | Date | 2026-12-04 |
+| Related | [ADR-0004](0004-ontology-layer.md): the ontology stores rule *pointers* (document, section, page), never rule values, so this decision stands |
 
 ## Context
 4 of the 12 example questions (B1–B4 in the PRD) need a rule from a document and a computation over the data:

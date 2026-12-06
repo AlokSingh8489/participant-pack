@@ -88,6 +88,11 @@ Questions answered by neither source, for example "Which competitor sells the mo
 | FR-12 | MCP tools shown working from Claude Code | Must |
 | FR-13 | AI/BI dashboard: net revenue by quarter, region and category; promotion activity; at least 1 filter | Must |
 | FR-14 | Reviewer group gets CAN USE on both apps and access to Genie and the dashboard | Must |
+| FR-O1 | Ontology YAML (`ontology/larkmoor.yaml`) defining entities, aliases, relationships, metrics, fiscal periods, rule → document pointers (**no rule values**) and the out-of-scope list ([ADR-0004](adr/0004-ontology-layer.md)) | Must |
+| FR-O2 | Pipeline builds `ont_entities`, `ont_synonyms`, `ont_relationships`, `ont_metrics`, `ont_rule_references`; product, store and distributor entities are generated from bronze | Must |
+| FR-O3 | UC metric view `mv_sales_metrics` over `gold_sales_enriched`, created by a CI-run bundle job; used by Genie and the dashboard | Must |
+| FR-O4 | Genie space uses the synonyms and the metric view; chunks carry entity tags that the index can filter on | Must |
+| FR-O5 | The chatbot prompt includes a compact ontology (aliases, metrics, rule pointers, out of scope), still with exactly 2 tools | Must |
 | FR-15 | Evaluation set with expected answers, scored with MLflow; tool-call tracing | Should (optional extra) |
 | FR-16 | Design-system skill used for the chat UI and the deck | Could |
 | FR-17 | Power BI report | Won't (this round) |
@@ -118,6 +123,7 @@ Questions answered by neither source, for example "Which competitor sells the mo
 | Example questions answered correctly (12 in-scope) | 12/12 |
 | Out-of-scope questions correctly declined | 100% of the eval set's decline cases |
 | Answers with a correct source citation | 100% |
+| Ontology gain | The extended eval set includes alias and paraphrase questions; accuracy **with** the ontology is higher than **without** it (both scored in MLflow, task 3.2) |
 | Hidden reviewer questions (same style) | ≥ 85% correct on our own extended eval set (~30 questions) |
 | Pipeline | Green on `main`; every deploy traceable to a pipeline run |
 | Handover | A fresh engineer deploys from the README without help |

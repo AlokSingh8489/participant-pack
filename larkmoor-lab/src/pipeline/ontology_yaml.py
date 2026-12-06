@@ -29,6 +29,13 @@ def _text(value) -> str:
     return "" if value is None else str(value)
 
 
+def document_rows(onto: dict) -> list:
+    return [
+        (d["id"], d["title"], d["file"], d["pages"], _text(d.get("owner")), bool(d.get("scanned", False)), d["about"])
+        for d in onto["documents"]
+    ]
+
+
 def entity_rows(onto: dict) -> list:
     """Entities defined only in the YAML: documents, policy rules and references, metrics."""
     rows = []
@@ -101,6 +108,17 @@ def fiscal_rows(onto: dict) -> list:
 
 # Table name -> (comment, schema, row builder). Column comments are written for Genie and the agent.
 TABLES = {
+    "ont_documents": (
+        "Ontology: the 10 documents in the library, with title, file and page count. Use the title when citing.",
+        "doc_id STRING COMMENT 'Document code, e.g. DOC-02.', "
+        "title STRING COMMENT 'Document title, e.g. Trade promotion policy.', "
+        "file_name STRING COMMENT 'PDF file name in the raw volume, e.g. 02-trade-promotion-policy.pdf.', "
+        "pages INT COMMENT 'Number of pages in the PDF.', "
+        "owner STRING COMMENT 'Team that owns the document.', "
+        "scanned BOOLEAN COMMENT 'True for scanned documents whose text comes from OCR (doc 08).', "
+        "about STRING COMMENT 'What the document covers.'",
+        document_rows,
+    ),
     "ont_yaml_entities": (
         "Ontology input: entities defined only in larkmoor.yaml (documents, policy rules, metrics). Combined into ont_entities.",
         "entity_type STRING, entity_id STRING, name STRING, description STRING",

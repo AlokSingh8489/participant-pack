@@ -81,6 +81,8 @@ flowchart LR
 
 Three layers, all in `ai_workshop.as1063`, built by one Lakeflow Declarative Pipeline (SQL, serverless). Every table is a **materialized view**, so each pipeline run recomputes it from its inputs. With about 166k rows that takes seconds, it is idempotent, and it is safe when CI re-uploads the same files.
 
+The full gold creation logic (column derivations, join rules, edge cases, checks and ground-truth queries) is in **[gold-tables.md](gold-tables.md)**. This section is the summary.
+
 ```mermaid
 flowchart LR
   subgraph RAW["volume raw/tables"]

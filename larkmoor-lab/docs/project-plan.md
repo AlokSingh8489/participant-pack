@@ -54,9 +54,9 @@ All of this is built as bundle resources and deployed by CI, never by hand.
 | # | Task | Input → output | Done when | Status |
 |---|---|---|---|---|
 | 2.0 | **Ground truth.** Compute the expected answers for T1–T4, and the data side of B1–B4, locally from `data/` with Python, independently of Databricks | CSVs → `larkmoor-lab/tests/eval/expected_answers.json` | Every number has the script that produced it. It is used to check 2.2a and 2.2b. | ✅ 2026-12-06: PR #7 merged; 13 answers (D1–D4, T1–T4, B1–B4, X1) reviewed |
-| 2.1 | **Bronze tables.** A Lakeflow pipeline (SQL, serverless) with 5 materialized views reading the CSVs via `read_files` with explicit types. CI runs the pipeline after the upload. | `raw/tables/*.csv` → `bronze_sales`, `bronze_products`, `bronze_stores`, `bronze_promotions`, `bronze_distributors` | Row counts equal the CSVs (165,984 / 40 / 60 / 134 / 6); column types are correct | 🔄 built: `src/pipeline/bronze.sql`, `resources/pipeline.yml`, CI run step, 5 tests; done when the merge's CI run succeeds |
-| 2.2a | **Gold: sales and products.** `gold_sales_enriched` (joins + fiscal calendar), `gold_revenue_by_period`, `gold_products` | bronze → gold | Row count of enriched sales = bronze sales; no null category, region or distributor; the net revenue total is unchanged; T1–T4 match 2.0 | ⏳ |
-| 2.2b | **Gold: promotions and distributors.** `gold_promotions_enriched` (category, duration, start quarter, overlaps, promo actuals) and `gold_distributor_quarterly_volume` | bronze + `gold_sales_enriched` → gold | 134 promotions; durations and overlaps match 2.0; Northline Q2 FY2026 volume matches 2.0 (including Online North) | ⏳ |
+| 2.1 | **Bronze tables.** A Lakeflow pipeline (SQL, serverless) with 5 materialized views reading the CSVs via `read_files` with explicit types. CI runs the pipeline after the upload. | `raw/tables/*.csv` → `bronze_sales`, `bronze_products`, `bronze_stores`, `bronze_promotions`, `bronze_distributors` | Row counts equal the CSVs (165,984 / 40 / 60 / 134 / 6); column types are correct | ✅ 2026-12-06: PR #8 merged; first pipeline run COMPLETED; all 5 row counts OK; FY2025 net $40,868,028.17 = 2.0 ground truth; types as declared |
+| 2.2a | **Gold: sales and products.** `gold_sales_enriched` (joins + fiscal calendar), `gold_revenue_by_period`, `gold_products`. Spec: [gold-tables.md](gold-tables.md) §4.1–4.3 | bronze → gold | Row count of enriched sales = bronze sales; no null category, region or distributor; the net revenue total is unchanged; T1–T4 match 2.0 | ⏳ |
+| 2.2b | **Gold: promotions and distributors.** `gold_promotions_enriched` (category, duration, start quarter, overlaps, promo actuals) and `gold_distributor_quarterly_volume`. Spec: [gold-tables.md](gold-tables.md) §4.4–4.5 | bronze + `gold_sales_enriched` → gold | 134 promotions; durations and overlaps match 2.0; Northline Q2 FY2026 volume matches 2.0 (including Online North) | ⏳ |
 | 2.2c | **Ontology + metric view** ([ADR-0004](adr/0004-ontology-layer.md), [SAD 3.1a](SAD.md)). Draft `ontology/larkmoor.yaml` (aliases, relationships, metrics, fiscal periods, rule → document **pointers only**, out of scope) for my review. The pipeline builds the `ont_*` tables, with product, store, distributor and promotion entities from bronze. A bundle job (run by CI) creates the UC metric view `mv_sales_metrics`. Built in stages: synonyms + rule map → metrics + metric view. | YAML + bronze/gold → `ont_entities`, `ont_synonyms`, `ont_relationships`, `ont_metrics`, `ont_rule_references`, `mv_sales_metrics` | Every SKU, store and distributor has an entity; no alias maps to two entities; metric view net revenue = gold; T1/T2 via the metric view match 2.0. If metric views are rejected: fall back to gold + Genie instructions and record it in ADR-0004 | ⏳ |
 
 **2b. Documents**, as the brief requires (section 4 item 2, section 5 "Document processing"): *parse all 10 PDFs with `ai_parse_document`, keep a chunk table in your schema, and index it with Databricks AI Search using a Databricks-hosted embedding model.*
@@ -98,7 +98,7 @@ Each item below is something that must exist at submission. Some are started ear
 |---|---|---|---|---|
 | 4.1 | README | How to set up, deploy and use the product, for an engineer who has never seen it. Tested with a dry run. | `README.md` | ⏳ |
 | 4.2 | PRD | Users, their questions, scope, out of scope, success measures | `docs/PRD.md` | ✅ draft, finalise |
-| 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP | `docs/SAD.md` | ✅ draft, finalise |
+| 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ draft, finalise |
 | 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ live, finalise |
 | 4.5 | ADRs (at least 1) | A decision with real options weighed | `docs/adr/` | ✅ ADR-0001 proposed, accept |
 | 4.6 | Kickoff deck (.pptx) | 8–12 slides for Larkmoor leadership: problem, proposed product, architecture, plan, risks. Made with AI. **Drafted in week 2** from the PRD and SAD, finalised in week 4. | `docs/kickoff-deck.pptx` | ⏳ |
@@ -115,6 +115,13 @@ Each item below is something that must exist at submission. Some are started ear
 | 4.13 | Submission form | Every link and file above submitted by the end of week 4 after the workshop day | ⏳ |
 
 **M4: Submitted.** Everything stays deployed until results are announced (brief §7).
+
+## Notes for finalising the SAD (task 4.3)
+Points decided during the build that the SAD's production-scale section (section 7) must cover:
+
+| # | Topic | Workshop (now) | Production on AWS, Azure or GCP | Why it differs |
+|---|---|---|---|---|
+| N1 | **Pipeline refresh** (recorded 2026-12-06, after task 2.1) | Triggered mode, run **only by the CI deploy** on each merge to `main`. Bronze/gold are **materialized views** recomputed from the CSVs every run (under a minute, serverless, billed only while running). | **Scheduled** (a bundle job with a cron trigger, e.g. daily) or **file-arrival** triggers, with **streaming tables** (Auto Loader) so only **new** data is processed. Gold stays as materialized views, refreshed incrementally. Continuous mode only if near-real-time is needed (always-on, expensive). | The workshop data is static and versioned in Git, so a timer would rebuild identical tables for nothing. Production data arrives continually, and full recomputes would not scale. |
 
 ## Risks
 
@@ -144,3 +151,4 @@ Each item below is something that must exist at submission. Some are started ear
 | 2026-12-05 | GitLab replaced by the existing GitHub repo and GitHub Actions. Task 1.3 and deliverable 4.7 updated. | User decision (ADR-0003). The repo already holds the data and Claude Code has access. Organisers to confirm GitHub is acceptable for assessment. |
 | 2026-12-05 | Phase 2 rewritten: one task at a time (one PR each, review stop between tasks), and a "done when" check per task. Added 2.0 (ground truth) and split gold into 2.2a (sales, products) and 2.2b (promotions, distributors). Gold lineage written into SAD section 3.1. | I want to understand and review each step, especially how gold tables come from bronze, before building on it. |
 | 2026-12-06 | Added the ontology layer (ADR-0004): new task 2.2c (ontology tables + UC metric view); entity tagging in 2.4; filters in 2.5; synonyms and metric view in 2.6; compact ontology in the 2.8 prompt; alias questions and a with/without score in 3.1 and 3.2. | Raise accuracy on name, metric and time variations and on finding the right document. User chose pointers only (no rule values), a metric view, and full scope. |
+| 2026-12-06 | Added "Notes for finalising the SAD" with N1 (pipeline refresh: deploy-triggered materialized views now; scheduled or file-arrival triggers with streaming tables in production), linked from deliverable 4.3. | Keep the production-scale reasoning from the task 2.1 review so the SAD covers it at submission. |

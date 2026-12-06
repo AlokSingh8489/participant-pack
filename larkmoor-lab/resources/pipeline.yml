@@ -11,11 +11,21 @@ resources:
       channel: CURRENT
       configuration:
         source_volume_path: ${var.source_volume_path}
+        # Task 2.2c: the ontology YAML as synced to the workspace by the bundle.
+        ontology_path: ${workspace.file_path}/ontology/larkmoor.yaml
+      # PyYAML for src/pipeline/ontology_yaml.py.
+      environment:
+        dependencies:
+          - pyyaml==6.0.2
       libraries:
         - file:
             path: ../src/pipeline/bronze.sql
         - file:
             path: ../src/pipeline/gold.sql
+        - file:
+            path: ../src/pipeline/ontology_yaml.py
+        - file:
+            path: ../src/pipeline/ontology.sql
       permissions:
         - user_name: ${var.developer_user}
           level: CAN_VIEW

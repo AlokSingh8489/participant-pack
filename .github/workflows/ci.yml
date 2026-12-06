@@ -61,3 +61,5 @@ jobs:
       - run: databricks bundle run -t workshop larkmoor_pipeline
       # Task 2.2c: (re)create the UC metric view after the gold tables are refreshed.
       - run: databricks bundle run -t workshop metric_view_job
+      # Task 2.4: page-aware, ontology-tagged chunks for AI Search (Delta + change data feed); fails on its checks.
+      - run: databricks bundle run -t workshop docs_chunks_job

@@ -1,0 +1,25 @@
+# Task 2.4: docs_chunks, the source of the AI Search index (SAD section 3.2).
+# A serverless Python job (not the pipeline): it MERGEs page-aware, ontology-tagged chunks into a plain Delta table
+# with Change Data Feed, then runs the 2.4 checks (dq_chunks_checks) and fails if any fails.
+# CI runs it after the pipeline: `databricks bundle run -t workshop docs_chunks_job`.
+resources:
+  jobs:
+    docs_chunks_job:
+      name: larkmoor-docs-chunks-${var.schema}
+      description: Builds ${var.catalog}.${var.schema}.docs_chunks from docs_parsed and the ontology, then checks it.
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: build_chunks
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/docs/build_chunks.py
+            parameters:
+              - ${workspace.file_path}/src/docs
+              - ${var.catalog}.${var.schema}
+      permissions:
+        - user_name: ${var.developer_user}
+          level: CAN_MANAGE_RUN

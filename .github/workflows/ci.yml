@@ -63,3 +63,6 @@ jobs:
       - run: databricks bundle run -t workshop metric_view_job
       # Task 2.4: page-aware, ontology-tagged chunks for AI Search (Delta + change data feed); fails on its checks.
       - run: databricks bundle run -t workshop docs_chunks_job
+      # Task 2.5: sync the AI Search index from docs_chunks, then require D1-D4 to retrieve their source page (top 3).
+      - run: python3 scripts/sync_search_index.py --index ai_workshop.as1063.docs_chunks_index
+      - run: python3 scripts/check_retrieval.py --index ai_workshop.as1063.docs_chunks_index --top 3

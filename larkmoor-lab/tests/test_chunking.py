@@ -97,6 +97,9 @@ SYNONYMS = [
     {"alias_norm": "revenue", "entity_type": "Metric", "entity_id": "net_revenue", "sources": "yaml_metric"},
     {"alias_norm": "last quarter", "entity_type": "FiscalQuarter", "entity_id": "Q3 FY2026", "sources": "yaml_alias"},
     {"alias_norm": "q3 fy2026", "entity_type": "FiscalQuarter", "entity_id": "Q3 FY2026", "sources": "auto"},
+    {"alias_norm": "peanut butter", "entity_type": "Product", "entity_id": "LM-SS-04", "sources": "yaml_ambiguous"},
+    {"alias_norm": "peanut butter", "entity_type": "Product", "entity_id": "LM-SS-05", "sources": "yaml_ambiguous"},
+    {"alias_norm": "creamy peanut butter", "entity_type": "Product", "entity_id": "LM-SS-04", "sources": "yaml_alias"},
 ]
 
 
@@ -139,3 +142,10 @@ def test_job_merges_into_a_change_feed_table_and_runs_after_the_pipeline():
     assert "python_file: ../src/docs/build_chunks.py" in job and "sql_task" not in job
     ci = (ROOT.parent / ".github" / "workflows" / "ci.yml").read_text()
     assert ci.index("bundle run -t workshop larkmoor_pipeline") < ci.index("bundle run -t workshop docs_chunks_job")
+
+
+def test_ambiguous_question_terms_do_not_tag_documents():
+    """Found after the 2.4 deploy: "peanut butter" inside "Peanut Butter Granola Bars" tagged LM-SS-04/05."""
+    index = chunking.alias_index(SYNONYMS)
+    assert chunking.tag("LM-BK-05 | Morrowgrain Peanut Butter Granola Bars", index, {})["skus"] == []
+    assert chunking.tag("Larkmoor Kitchen Creamy Peanut Butter", index, {})["skus"] == ["LM-SS-04"]

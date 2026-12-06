@@ -28,6 +28,9 @@ TAG_TYPES = {
     "Store", "Distributor", "Promotion", "FiscalQuarter", "FiscalYear", "Document",
 }
 RELATIVE_SOURCES = {"yaml_alias"}  # curated FiscalQuarter / FiscalYear aliases are relative ("last quarter")
+# Ambiguous terms ("peanut butter" = LM-SS-04 and LM-SS-05) are for resolving questions. Documents use full names, and
+# such a term inside a longer name ("Peanut Butter Granola Bars", LM-BK-05) would tag the wrong products.
+QUESTION_ONLY_SOURCES = {"yaml_ambiguous"}
 
 
 def table_to_text(markup: str) -> str:
@@ -145,7 +148,10 @@ def alias_index(synonyms: list) -> list:
     for s in synonyms:
         if s["entity_type"] not in TAG_TYPES:
             continue
-        if s["entity_type"] in {"FiscalQuarter", "FiscalYear"} and set(s["sources"].split(", ")) <= RELATIVE_SOURCES:
+        sources = set(s["sources"].split(", "))
+        if s["entity_type"] in {"FiscalQuarter", "FiscalYear"} and sources <= RELATIVE_SOURCES:
+            continue
+        if sources <= QUESTION_ONLY_SOURCES:
             continue
         alias = normalize(s["alias_norm"])
         if len(alias.strip()) >= 2:

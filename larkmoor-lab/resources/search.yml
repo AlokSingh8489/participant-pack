@@ -12,3 +12,34 @@ resources:
         # Developer can inspect the endpoint and test retrieval from Claude Code.
         - user_name: ${var.developer_user}
           level: CAN_USE
+
+  # Task 2.5: the document index (SAD section 3.2). Delta Sync on docs_chunks (change data feed on), embedded with
+  # databricks-gte-large-en. TRIGGERED: it syncs only when CI asks (scripts/sync_search_index.py after
+  # docs_chunks_job), so it costs nothing between deploys. doc_id and entity_ids_text are returned and filterable.
+  vector_search_indexes:
+    docs_chunks_index:
+      name: ${var.catalog}.${var.schema}.docs_chunks_index
+      endpoint_name: ${resources.vector_search_endpoints.docs_search.name}
+      primary_key: chunk_id
+      index_type: DELTA_SYNC
+      delta_sync_index_spec:
+        source_table: ${var.catalog}.${var.schema}.docs_chunks
+        pipeline_type: TRIGGERED
+        embedding_source_columns:
+          - name: text
+            embedding_model_endpoint_name: databricks-gte-large-en
+        columns_to_sync:
+          - chunk_id
+          - doc_id
+          - doc_title
+          - page
+          - chunk_index
+          - section
+          - text
+          - has_table
+          - entity_ids_text
+      grants:
+        # The developer queries the index from Claude Code and the evaluation scripts.
+        - principal: ${var.developer_user}
+          privileges:
+            - SELECT

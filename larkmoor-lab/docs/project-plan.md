@@ -20,7 +20,7 @@ The first goal is one question answered end to end through CI/CD, deployed with 
 | Requirements | [PRD.md](PRD.md) | ✅ draft |
 | Tech stack and architecture | [SAD.md](SAD.md) | ✅ draft |
 | Key decision: cross-source questions | [ADR-0001](adr/0001-cross-source-questions.md) | ✅ proposed |
-| Ground-truth answers for the 12 example questions (pandas, locally) | `tests/eval/expected_answers.json` | ⏳ |
+| Ground-truth answers for the 12 example questions | Moved to task 2.0 | ➡️ |
 | Resolve open questions (employee ID, Claude endpoint, Genie API, CI credentials) | PRD section 9 closed | ⏳ |
 
 **M0: Plan approved.**
@@ -43,26 +43,35 @@ The goal is to be "good to go": every connection, credential and empty deploy pa
 ### Phase 2: Build tables, documents and agents (week 2)
 All of this is built as bundle resources and deployed by CI, never by hand.
 
-**2a. Tables**
-| # | Task | Output | Status |
-|---|---|---|---|
-| 2.1 | Lakeflow pipeline: load the 5 CSVs from `/Volumes/ai_workshop/as1063/raw/tables/` into bronze tables in `ai_workshop.as1063` | `bronze_*` tables | ⏳ |
-| 2.2 | Gold tables for Genie and the dashboard (SAD section 3.1), with unit tests for the week → month and quarter logic | `gold_*` tables; T1–T4 match the ground truth | ⏳ |
+**How we work in Phase 2: one task at a time.**
+1. Before a task starts: agree its goal, inputs, outputs and "done when" check (the columns below).
+2. Build it on its own branch, with tests, and open **one PR per task**.
+3. Merge (by me). CI deploys and runs it.
+4. Check the result in Databricks against "done when", and record it in the plan and the methodology workbook.
+5. **Stop and review** before the next task starts.
+
+**2a. Tables** (design: [SAD section 3.1](SAD.md))
+| # | Task | Input → output | Done when | Status |
+|---|---|---|---|---|
+| 2.0 | **Ground truth.** Compute the expected answers for T1–T4, and the data side of B1–B4, locally from `data/` with Python, independently of Databricks | CSVs → `larkmoor-lab/tests/eval/expected_answers.json` | Every number has the script that produced it. It is used to check 2.2a and 2.2b. | ⏳ |
+| 2.1 | **Bronze tables.** A Lakeflow pipeline (SQL, serverless) with 5 materialized views reading the CSVs via `read_files` with explicit types. CI runs the pipeline after the upload. | `raw/tables/*.csv` → `bronze_sales`, `bronze_products`, `bronze_stores`, `bronze_promotions`, `bronze_distributors` | Row counts equal the CSVs (165,984 / 40 / 60 / 134 / 6); column types are correct | ⏳ |
+| 2.2a | **Gold: sales and products.** `gold_sales_enriched` (joins + fiscal calendar), `gold_revenue_by_period`, `gold_products` | bronze → gold | Row count of enriched sales = bronze sales; no null category, region or distributor; the net revenue total is unchanged; T1–T4 match 2.0 | ⏳ |
+| 2.2b | **Gold: promotions and distributors.** `gold_promotions_enriched` (category, duration, start quarter, overlaps, promo actuals) and `gold_distributor_quarterly_volume` | bronze + `gold_sales_enriched` → gold | 134 promotions; durations and overlaps match 2.0; Northline Q2 FY2026 volume matches 2.0 (including Online North) | ⏳ |
 
 **2b. Documents**, as the brief requires (section 4 item 2, section 5 "Document processing"): *parse all 10 PDFs with `ai_parse_document`, keep a chunk table in your schema, and index it with Databricks AI Search using a Databricks-hosted embedding model.*
-| # | Task | Output | Status |
-|---|---|---|---|
-| 2.3 | Parse all 10 PDFs from `/Volumes/ai_workshop/as1063/raw/pdfs/` with `ai_parse_document`, **including the scanned doc 08** (OCR). | `docs_parsed` table (optional intermediate) | ⏳ |
-| 2.4 | Split the text into chunks that keep `doc_title` and `page`, and store them in **a chunk table in my schema**. Test: every document has chunks, and doc 08's text is not empty. | `docs_chunks` table | ⏳ |
-| 2.5 | AI Search Delta Sync index on `docs_chunks`, with a Databricks-hosted embedding model | Queryable index; D1–D4 retrieve the right page | ⏳ |
+| # | Task | Input → output | Done when | Status |
+|---|---|---|---|---|
+| 2.3 | **Parse PDFs** with `ai_parse_document`, including the scanned doc 08 (OCR checked in 1.2) | `raw/pdfs/*.pdf` → `docs_parsed` | 10 rows, no `error_status`, page counts match the PDFs | ⏳ |
+| 2.4 | **Chunk** into page-aware chunks that keep `doc_title` and `page`, and keep tables whole | `docs_parsed` → `docs_chunks` (Change Data Feed on) | Every document has chunks; doc 08 is not empty; no chunk crosses a page | ⏳ |
+| 2.5 | **AI Search index**: Delta Sync on `docs_chunks` with `databricks-gte-large-en`, on endpoint `vs-as1063` | `docs_chunks` → index | Index ONLINE; D1–D4 return the right document and page in the top 3 | ⏳ |
 
 **2c. Agents**
-| # | Task | Output | Status |
-|---|---|---|---|
-| 2.6 | Genie Agent over the gold tables, with table and column descriptions and about 8 example SQL queries (quarters, regions, rebate volume, breaches) | Genie space | ⏳ |
-| 2.7 | Shared `larkmoor_tools` package (retrieval and Genie clients) with unit tests | Package + tests | ⏳ |
-| 2.8 | Chatbot from the agent app template: system prompt with citation and decline rules, deployed as `chat-<id>` | `/responses` endpoint + chat UI | ⏳ |
-| 2.9 | MCP server `mcp-<id>` with `search_documents` and `query_sales`. Connect it from Claude Code. | MCP tools callable from Claude Code | ⏳ |
+| # | Task | Input → output | Done when | Status |
+|---|---|---|---|---|
+| 2.6 | **Genie Agent** over the gold tables, with table and column descriptions and about 8 example SQL queries (quarters, regions, rebate volume, breaches). Connect the Databricks managed MCP servers to Claude Code (deferred from 1.1). | gold tables → Genie space | T1–T4 asked in plain English match 2.0; Genie API callable by the service principal | ⏳ |
+| 2.7 | **Shared `larkmoor_tools` package** (retrieval and Genie clients) with unit tests | index + Genie → Python package | Unit tests pass with mocked clients; a live call returns results | ⏳ |
+| 2.8 | **Chatbot** from the agent app template: system prompt with citation and decline rules, deployed as `chat-as1063` | tools → `/responses` + chat UI | The 12 example questions plus the decline case answered with sources | ⏳ |
+| 2.9 | **MCP server** `mcp-as1063` with `search_documents` and `query_sales`. Connect it from Claude Code. | tools → MCP app | Both tools callable from Claude Code | ⏳ |
 
 **M2: End-to-end slice.** All 12 example questions plus the decline case can be asked through `/responses` and the MCP server, both deployed by CI.
 
@@ -101,7 +110,7 @@ Each item below is something that must exist at submission. Some are started ear
 | 4.9 | MCP server app URL | `mcp-<id>` running; reviewers have CAN USE | ⏳ (granted in 3.5) |
 | 4.10 | Dashboard and Genie Agent links | Shared with the reviewer group | ⏳ (granted in 3.5) |
 | 4.11 | Demo video (8–12 min) | Architecture; live question → answer, including one that needs both documents and tables; dashboard; MCP tool called from Claude Code; CI pipeline (GitHub Actions) deploying; one moment where I corrected or overrode the AI; what I would build next | ⏳ |
-| 4.12 | Methodology workbook (.xlsx) | From `Methodology-Template.xlsx`: Time Log, Tool Usage Summary, Decision Log. **Updated daily from week 1**, not written at the end. File: `docs/Methodology-Workbook.xlsx`. | ✅ started 2026-12-05 |
+| 4.12 | Methodology workbook (.xlsx) | From `Methodology-Template.xlsx`: Time Log, Tool Usage Summary, Decision Log. **Updated daily from week 1**, not written at the end. File: `docs/Methodology-Workbook.xlsx` (the single workbook; the root template stays blank). Add rows only with `scripts/methodology_log.py` (append-only). | ✅ started 2026-12-05 |
 | 4.13 | Submission form | Every link and file above submitted by the end of week 4 after the workshop day | ⏳ |
 
 **M4: Submitted.** Everything stays deployed until results are announced (brief §7).
@@ -130,3 +139,4 @@ Each item below is something that must exist at submission. Some are started ear
 | 2026-12-04 | Phase 4 rewritten as a list of deliverables mapped to brief §9 and §11. Added GitLab Reporter access for reviewers. Kickoff deck drafting moved to week 2. Methodology workbook updated daily. | Checking the plan against the brief found a missing submission item (Reporter access) and two items placed too late. |
 | 2026-12-05 | Catalog changed to `ai_workshop`; schema `as1063` created by the bundle. Added task 1.5 (CI uploads the source data to the `raw` volume, plus a contract check). Phase 2 paths updated. | The workspace check showed there is no shared source volume and the catalog name differs from the brief. Upload method decided in ADR-0002. |
 | 2026-12-05 | GitLab replaced by the existing GitHub repo and GitHub Actions. Task 1.3 and deliverable 4.7 updated. | User decision (ADR-0003). The repo already holds the data and Claude Code has access. Organisers to confirm GitHub is acceptable for assessment. |
+| 2026-12-05 | Phase 2 rewritten: one task at a time (one PR each, review stop between tasks), and a "done when" check per task. Added 2.0 (ground truth) and split gold into 2.2a (sales, products) and 2.2b (promotions, distributors). Gold lineage written into SAD section 3.1. | I want to understand and review each step, especially how gold tables come from bronze, before building on it. |

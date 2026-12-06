@@ -59,3 +59,5 @@ jobs:
       - run: python3 scripts/upload_source_data.py --data-dir ../data --target /Volumes/ai_workshop/as1063/raw
       # Task 2.1+: refresh bronze (and later gold) tables; fails if any expectation fails.
       - run: databricks bundle run -t workshop larkmoor_pipeline
+      # Task 2.2c: (re)create the UC metric view after the gold tables are refreshed.
+      - run: databricks bundle run -t workshop metric_view_job

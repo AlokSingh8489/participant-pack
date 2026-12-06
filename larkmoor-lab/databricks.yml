@@ -20,6 +20,9 @@ variables:
   source_volume_path:
     description: Where CI uploads the source CSVs and PDFs (ADR-0002)
     default: /Volumes/ai_workshop/as1063/raw
+  warehouse_id:
+    description: SQL warehouse for SQL tasks (the metric view job) and later Genie and the dashboard
+    default: 7bbe2fca8b4e88bd
 
 targets:
   workshop:

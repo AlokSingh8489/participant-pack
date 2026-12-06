@@ -197,7 +197,7 @@ metrics:
     source_table: gold_sales_enriched
     expression: SUM(discount_usd)
     synonyms: [discounts, promo discount, discount given]
-  - id: units
+  - id: units_sold
     name: Units sold
     definition: Packs sold. "Volume" means units, except for distributor rebates, where it means qualifying volume.
     unit: packs
@@ -428,3 +428,32 @@ out_of_scope:
   - topic: Stock, deliveries and invoices
     reason: Not in the tables or documents (the Northline agreement mentions stock data, but it is not provided).
     examples: ["How much stock does Northline hold?", "Which invoices are overdue?"]
+
+# ---------------------------------------------------------------------------------------------------
+# UC metric view (ADR-0004 decision 3). scripts/build_metric_view.py turns this section plus the metrics above
+# whose source_table is gold_sales_enriched into src/metric_view/mv_sales_metrics.sql, which a bundle job runs.
+# qualifying_volume is not in the view: it lives in gold_distributor_quarterly_volume.
+metric_view:
+  name: mv_sales_metrics
+  source_table: gold_sales_enriched
+  comment: Larkmoor sales metrics. Net revenue is the default meaning of revenue and sales. A week counts in the month, quarter and year of its week_start.
+  dimensions:
+    - {name: fiscal_year, expr: fiscal_year, display_name: Fiscal year, comment: Financial year (calendar year) of week_start, synonyms: [year, FY]}
+    - {name: fiscal_quarter, expr: fiscal_quarter, display_name: Fiscal quarter, comment: "Quarter label of week_start, e.g. Q2 FY2026", synonyms: [quarter]}
+    - {name: fiscal_quarter_start, expr: fiscal_quarter_start, display_name: Quarter start, comment: First day of the quarter. Use to sort quarters, synonyms: []}
+    - {name: month_start, expr: month_start, display_name: Month, comment: "First day of the month of week_start, e.g. 2026-08-01", synonyms: [month]}
+    - {name: week_start, expr: week_start, display_name: Week, comment: Monday that starts the sales week, synonyms: [week]}
+    - {name: region, expr: region, display_name: Region, comment: "Sales region of the store: North, South or West", synonyms: [sales region, area]}
+    - {name: channel, expr: channel, display_name: Channel, comment: Retail (partner stores) or E-commerce (Larkmoor Online), synonyms: [sales channel]}
+    - {name: is_online_store, expr: is_online_store, display_name: Online store, comment: True for the three Larkmoor Online stores, synonyms: [online]}
+    - {name: retailer, expr: retailer, display_name: Retailer, comment: Retail chain of the store, synonyms: [chain, customer]}
+    - {name: store_format, expr: format, display_name: Store format, comment: "Supermarket, Hypermarket, Convenience or Online", synonyms: [format]}
+    - {name: store_id, expr: store_id, display_name: Store, comment: "Store code, e.g. ST-058", synonyms: [store]}
+    - {name: distributor_id, expr: distributor_id, display_name: Distributor id, comment: "Distributor that supplies the store, e.g. D01", synonyms: []}
+    - {name: distributor_name, expr: distributor_name, display_name: Distributor, comment: "e.g. Northline Distribution", synonyms: [distributor, wholesaler]}
+    - {name: category, expr: category, display_name: Category, comment: "Snacks, Beverages, Breakfast or Sauces & Spreads", synonyms: [product category]}
+    - {name: brand, expr: brand, display_name: Brand, comment: Product brand, synonyms: []}
+    - {name: sku, expr: sku, display_name: SKU, comment: "Product code, e.g. LM-SN-01", synonyms: [product code]}
+    - {name: product_name, expr: product_name, display_name: Product, comment: Product name, synonyms: [product, item]}
+    - {name: is_promo, expr: is_promo, display_name: On promotion, comment: True when sold under a promotion, synonyms: [promoted, on promo]}
+    - {name: promo_id, expr: promo_id, display_name: Promotion, comment: "Promotion code, e.g. PR-2026-022; NULL when not promoted", synonyms: [promotion]}

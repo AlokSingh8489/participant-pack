@@ -1,0 +1,19 @@
+# Task 2.2c stage 2: UC metric view mv_sales_metrics (ADR-0004 decision 3).
+# Bundles have no metric view resource, so this job runs the generated DDL on the SQL warehouse.
+# CI runs it after the pipeline: `databricks bundle run -t workshop metric_view_job`.
+# The DDL is generated from ontology/larkmoor.yaml by scripts/build_metric_view.py.
+resources:
+  jobs:
+    metric_view_job:
+      name: larkmoor-metric-view-${var.schema}
+      description: Creates or replaces ${var.catalog}.${var.schema}.mv_sales_metrics from src/metric_view/mv_sales_metrics.sql.
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: create_metric_view
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/metric_view/mv_sales_metrics.sql
+      permissions:
+        - user_name: ${var.developer_user}
+          level: CAN_MANAGE_RUN

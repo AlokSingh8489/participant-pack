@@ -14,6 +14,8 @@ resources:
       libraries:
         - file:
             path: ../src/pipeline/bronze.sql
+        - file:
+            path: ../src/pipeline/gold.sql
       permissions:
         - user_name: ${var.developer_user}
           level: CAN_VIEW

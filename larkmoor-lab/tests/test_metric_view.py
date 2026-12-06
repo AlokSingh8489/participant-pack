@@ -8,6 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "src" / "metric_view"))
 
 import build_metric_view as bmv  # noqa: E402
 
@@ -62,6 +63,17 @@ def test_ddl_targets_the_project_schema():
 
 def test_job_and_ci_run_the_ddl_after_the_pipeline():
     job = (ROOT / "resources" / "metric_view.yml").read_text()
-    assert "path: ../src/metric_view/mv_sales_metrics.sql" in job and "${var.warehouse_id}" in job
+    assert "python_file: ../src/metric_view/create_metric_view.py" in job
+    assert "${workspace.file_path}/src/metric_view/mv_sales_metrics.sql" in job
+    # The deploy service principal has no Databricks SQL access entitlement: no SQL-warehouse tasks.
+    assert "sql_task" not in job and "warehouse_id" not in job
     ci = (ROOT.parent / ".github" / "workflows" / "ci.yml").read_text()
     assert ci.index("bundle run -t workshop larkmoor_pipeline") < ci.index("bundle run -t workshop metric_view_job")
+
+
+def test_runner_strips_comments_and_keeps_the_statement():
+    import create_metric_view as runner
+
+    statement = runner.statement_from(bmv.OUTPUT.read_text())
+    assert statement.startswith("CREATE OR REPLACE VIEW ai_workshop.as1063.mv_sales_metrics")
+    assert statement.endswith("$$") and "-- GENERATED" not in statement

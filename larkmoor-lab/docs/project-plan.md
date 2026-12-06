@@ -131,6 +131,7 @@ Points decided during the build that the SAD's production-scale section (section
 | The scanned PDF (08) parses poorly | Low–Med | Med | Check its parsed text early. Test D3. |
 | Retrieval misses a product in the allergen list (B2) | Med | High | Keep the catalog's tables in whole chunks, use higher `k`, test B2 variants. |
 | App service principal lacks grants (Genie, endpoints) | High | High | Declare grants in the bundle. Smoke test after deploy. |
+| **Deploy service principal has no "Databricks SQL access" entitlement** (found 2026-12-06: creating a SQL-warehouse job failed with 403). Likely to block bundle-deployed **Genie space (2.6)** and **dashboard (2.9)** | High (confirmed) | High | Metric view job switched to a serverless Python task. Ask a workshop admin to grant the entitlement to `sp-ai-workspace-deploy` before 2.6; fallback: create Genie/dashboard via API as the SP if allowed, else document the gap. |
 | Local Claude Code ↔ Databricks connection blocked (SSO, network, MCP servers not enabled) | Med | High | Do task 1.1 on day 1. Fall back to the CLI and the SQL Statement API if managed MCP servers are unavailable. |
 | Local session used to deploy by accident | Low | High | Deploy rule in 1.1. Local profile kept to validate and read-only use. |
 | CI credentials or runner delayed | Med | High | Ask CloudOps on day 1. Build locally with `bundle validate` meanwhile, but do not deploy by hand. |

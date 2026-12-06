@@ -79,19 +79,45 @@ flowchart LR
 
 ### 3.1 Data layer
 
-**Bronze** (`bronze_sales`, `bronze_products`, `bronze_stores`, `bronze_promotions`, `bronze_distributors`): a 1:1 load of the CSVs from `/Volumes/ai_workshop/as1063/raw/tables/` (bundle variable `source_volume_path`) with explicit types.
+Three layers, all in `ai_workshop.as1063`, built by one Lakeflow Declarative Pipeline (SQL, serverless). Every table is a **materialized view**, so each pipeline run recomputes it from its inputs. With about 166k rows that takes seconds, it is idempotent, and it is safe when CI re-uploads the same files.
 
-**Gold** (designed for Genie questions and the dashboard):
+```mermaid
+flowchart LR
+  subgraph RAW["volume raw/tables"]
+    s[sales.csv] ; p[products.csv] ; st[stores.csv] ; pr[promotions.csv] ; d[distributors.csv]
+  end
+  s --> bs[bronze_sales]
+  p --> bp[bronze_products]
+  st --> bst[bronze_stores]
+  pr --> bpr[bronze_promotions]
+  d --> bd[bronze_distributors]
 
-| Table | Grain | Key derived columns |
-|---|---|---|
-| `gold_sales_enriched` | store × sku × week | `year`, `quarter` (`'Q2 FY2026'`), `month`, `region`, `channel`, `retailer`, `distributor_id/name`, `category`, `brand`, `product_name`, `pack_size`, `is_promo` |
-| `gold_revenue_by_period` | quarter × region × category | net/gross revenue, discount, units (dashboard) |
-| `gold_promotions_enriched` | promotion | `category`, `product_name`, `duration_days`, `duration_weeks`, `start_quarter`, `overlaps_other_promo` (same sku and region, overlapping dates), `promo_net_revenue`, `promo_units` |
-| `gold_distributor_quarterly_volume` | distributor × quarter | `qualifying_net_revenue` (all stores the distributor supplies, including Online stores mapped to it) |
-| `gold_products` | sku | product attributes and `list_price_usd` |
+  bs & bp & bst & bd --> gse[gold_sales_enriched]
+  bp --> gp[gold_products]
+  gse --> grp[gold_revenue_by_period]
+  gse --> gdv[gold_distributor_quarterly_volume]
+  bpr & bp & bs --> gpe[gold_promotions_enriched]
+```
 
-These tables store **facts only**. Policy thresholds (max discount, price ceilings, rebate tiers) are **not** hard-coded into them. They stay in the documents and are applied at question time (see [ADR-0001](adr/0001-cross-source-questions.md)).
+**Bronze**: a 1:1 copy of each CSV from `/Volumes/ai_workshop/as1063/raw/tables/` via `read_files`, with explicit column types (dates as `DATE`, money as `DECIMAL(12,2)`, counts as `INT`). No logic. Each bronze table's row count must equal the CSV's.
+
+**Gold**: built from bronze. These are the tables Genie and the dashboard use.
+
+| Gold table | Grain | Built from | How (key logic) | Answers |
+|---|---|---|---|---|
+| `gold_sales_enriched` | store × sku × week (165,984 rows, same as sales) | `bronze_sales` ⨝ `bronze_products` on `sku` ⨝ `bronze_stores` on `store_id` ⨝ `bronze_distributors` on `distributor_id` | Adds `product_name`, `brand`, `category`, `pack_size`, `list_price_usd`, `store_name`, `retailer`, `region`, `city`, `channel`, `format`, `distributor_id`, `distributor_name`. Calendar from `week_start` (brief: a week counts in the month, quarter and year of its `week_start`; FY = calendar year): `fiscal_year = year(week_start)`, `fiscal_quarter = 'Q' \|\| quarter(week_start) \|\| ' FY' \|\| year(week_start)` (e.g. `Q2 FY2026`), `month_start = date_trunc('month', week_start)`. `is_promo = promo_id IS NOT NULL` | T3, T4, B2 (with the doc 07 allergen list) |
+| `gold_revenue_by_period` | fiscal quarter × region × category | `gold_sales_enriched` | `GROUP BY fiscal_year, fiscal_quarter, region, category`, summing `net_revenue_usd`, `gross_revenue_usd`, `discount_usd`, `units`, and promo-only net revenue | T1, T2, dashboard |
+| `gold_promotions_enriched` | promotion (134 rows) | `bronze_promotions` ⨝ `bronze_products`, a self-join of promotions, and `bronze_sales` aggregated by `promo_id` | Adds `category` and `product_name`. `duration_days = datediff(end_date, start_date) + 1`, `duration_weeks = duration_days / 7`, `start_fiscal_quarter` from `start_date`. `overlaps_other_promo` + `overlapping_promo_ids`: another promotion with the same `sku` and `region` where `a.start_date <= b.end_date AND b.start_date <= a.end_date`. Sales actuals: `promo_units`, `promo_net_revenue`, `promo_discount_usd` | B1 (with doc 02's limits), dashboard |
+| `gold_distributor_quarterly_volume` | distributor × fiscal quarter | `gold_sales_enriched` | `GROUP BY distributor_id, distributor_name, fiscal_quarter` summing `net_revenue_usd` → `qualifying_net_revenue`. Stores carry their distributor, so Larkmoor Online North (ST-058 → D01) counts toward Northline, as doc 04 §4.1 requires | B4 (with doc 04's tiers) |
+| `gold_products` | sku (40 rows) | `bronze_products` | Product attributes plus `list_price_usd`; `pack_size` split into `pack_size_value` and `pack_size_unit` | B3 (with doc 03's ceilings) |
+
+These tables store **facts only**. Policy thresholds (max discount, price ceilings, rebate tiers) are **not** hard-coded into them. They stay in the documents and are applied at question time (see [ADR-0001](adr/0001-cross-source-questions.md)). Table and column comments are written in the pipeline SQL so Genie can read them.
+
+**Checks** (pipeline expectations plus tests):
+- bronze row counts equal the CSVs
+- `gold_sales_enriched` has the same row count as `bronze_sales` (no rows lost or duplicated by the joins)
+- every row has a non-null `category`, `region` and `distributor_id`
+- the total of `net_revenue_usd` is unchanged from bronze to gold
 
 ### 3.2 Document layer
 1. `ai_parse_document(content)` over `read_files('/Volumes/ai_workshop/as1063/raw/pdfs', format => 'binaryFile')` → `docs_parsed` (1 row per document, with elements and page numbers).

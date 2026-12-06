@@ -1,4 +1,4 @@
-# Lakeflow Declarative Pipeline (SQL, serverless) for bronze, and later gold and ontology tables.
+# Lakeflow Declarative Pipeline (serverless) for bronze, gold, ontology and document tables.
 # CI runs it after the data upload: `databricks bundle run -t workshop larkmoor_pipeline`.
 resources:
   pipelines:
@@ -26,6 +26,8 @@ resources:
             path: ../src/pipeline/ontology_yaml.py
         - file:
             path: ../src/pipeline/ontology.sql
+        - file:
+            path: ../src/pipeline/docs.sql
       permissions:
         - user_name: ${var.developer_user}
           level: CAN_VIEW

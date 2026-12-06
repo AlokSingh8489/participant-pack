@@ -160,7 +160,7 @@ flowchart LR
 - the metric view's net revenue equals `gold_sales_enriched`
 
 ### 3.2 Document layer
-1. `ai_parse_document(content)` over `read_files('/Volumes/ai_workshop/as1063/raw/pdfs', format => 'binaryFile')` → `docs_parsed` (1 row per document, with elements and page numbers).
+1. `ai_parse_document(content, map('version', '2.0'))` over `STREAM read_files('/Volumes/ai_workshop/as1063/raw/pdfs', format => 'binaryFile')` → **streaming table** `docs_parsed` (1 row per document: the parser output as VARIANT with elements, types, page ids and HTML tables, plus page, element and character counts; the PDF bytes are not stored). Streaming means each PDF is parsed once: CI's re-upload of unchanged files is ignored by Auto Loader. A PDF whose content changes under the same name needs a full refresh of `docs_parsed`. `dq_docs_checks` (P1–P5) compares with `ont_documents`: all 10 parsed once, page counts equal the PDFs, doc_ids match, and the scanned doc 08 has OCR text.
 2. Explode to page-level text, then split into chunks of about 600 tokens with about 80 tokens of overlap that never cross a page. Tables stay whole where possible. Each chunk is tagged with the ontology entities it mentions (alias match against `ont_synonyms`). Result: `docs_chunks(chunk_id, doc_id, doc_title, page, text, entity_ids, categories)`. Change Data Feed is turned on.
 3. AI Search Delta Sync index on `text`, returning `doc_title` and `page` for citations. `doc_id` and `entity_ids` are filterable, so a search can be limited to doc 07 or to a set of SKUs.
 4. Check: every document has at least 1 chunk, and document 08 produces non-empty text (an OCR sanity test).

@@ -1,0 +1,177 @@
+# Task 2.6: the hand-written part of the Genie space. scripts/build_genie_space.py merges it with the ontology
+# (ontology/larkmoor.yaml: metric and column synonyms, entity aliases, ambiguous terms, fiscal rule, out of scope)
+# into src/genie/larkmoor.geniespace.json, which the bundle deploys (resources/genie.yml holds title and description).
+#
+# Tables are written as {schema}.table; the generator fills in catalog.schema from databricks.yml.
+# Example queries are deliberately NOT the T1-T4 evaluation questions: they teach the patterns (quarter labels,
+# months, SKUs, distributors, thresholds passed in the question) without giving away the graded answers.
+# Benchmarks hold the graded questions, with alias phrasings, so Genie's own benchmark run can score the space.
+
+tables:
+  - gold_sales_enriched
+  - gold_revenue_by_period
+  - gold_products
+  - gold_promotions_enriched
+  - gold_distributor_quarterly_volume
+metric_views:
+  - mv_sales_metrics
+
+# String columns whose values people type in questions ("North", "Brookfizz", "Northline Distribution").
+# Genie matches question words to these values (entity matching).
+entity_matching:
+  gold_sales_enriched: [brand, category, channel, city, distributor_name, format, product_name, region, retailer, store_name]
+  gold_revenue_by_period: [category, region]
+  gold_products: [brand, category, product_name]
+  gold_promotions_enriched: [brand, category, mechanic, product_name, region]
+  gold_distributor_quarterly_volume: [distributor_name, distributor_region]
+
+# Metric synonyms (ontology metrics) go on these columns. Dimension synonyms come from the metric_view section.
+metric_columns:
+  net_revenue: {gold_sales_enriched: net_revenue_usd, gold_revenue_by_period: net_revenue_usd}
+  gross_revenue: {gold_sales_enriched: gross_revenue_usd, gold_revenue_by_period: gross_revenue_usd}
+  discount: {gold_sales_enriched: discount_usd, gold_revenue_by_period: discount_usd}
+  units_sold: {gold_sales_enriched: units, gold_revenue_by_period: units}
+  promo_share: {gold_revenue_by_period: promo_share_of_net}
+  qualifying_volume: {gold_distributor_quarterly_volume: qualifying_net_revenue_usd}
+
+joins:
+  - left: gold_sales_enriched
+    right: gold_products
+    column: sku
+    cardinality: MANY_TO_ONE
+  - left: gold_promotions_enriched
+    right: gold_products
+    column: sku
+    cardinality: MANY_TO_ONE
+
+instructions: |
+  You answer questions about Larkmoor Foods sales data.
+  - "Revenue", "sales", "turnover" and "sales value" mean NET revenue (net_revenue_usd) unless the question says gross.
+  - "Volume" and "units" mean units (packs). For a distributor rebate, "volume" means qualifying volume: use gold_distributor_quarterly_volume.qualifying_net_revenue_usd (retail plus the Larkmoor Online orders the distributor fulfils).
+  - Filter periods with the label columns: fiscal_quarter = 'Q2 FY2026', fiscal_year = 2026, month_start = DATE'2026-08-01'. Never filter quarters with week_start date ranges: a week that straddles two quarters belongs to the quarter of its week_start, and the label columns already apply that.
+  - For promotions, the quarter is start_fiscal_quarter (the quarter in which the promotion starts).
+  - Products are identified by sku. A product name can exist in two pack sizes; always show sku, product_name and pack_size, and when the question names one pack size, filter on that sku.
+  - Policy limits (maximum discount, maximum duration, price ceilings, rebate tiers and rates) are NOT in the tables. Use only the numbers given in the question. If a question needs a limit that is not given, say it comes from the policy documents and show the underlying values instead of guessing.
+  - Round money to 2 decimals and label it USD.
+
+examples:
+  - question: What was total net revenue in Q3 FY2025?
+    sql: |
+      SELECT fiscal_quarter, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+      FROM {schema}.gold_revenue_by_period
+      WHERE fiscal_quarter = 'Q3 FY2025'
+      GROUP BY fiscal_quarter
+    guidance: Quarter totals. Use the fiscal_quarter label, which follows the week_start rule.
+  - question: Net revenue by region in FY2026, highest first
+    sql: |
+      SELECT region, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+      FROM {schema}.gold_revenue_by_period
+      WHERE fiscal_year = 2026
+      GROUP BY region
+      ORDER BY net_revenue_usd DESC
+    guidance: Rankings of regions or categories by year or quarter.
+  - question: How many packs of Brookfizz Ginger Ale were sold in the North in March 2026?
+    sql: |
+      SELECT sku, product_name, pack_size, SUM(units) AS units
+      FROM {schema}.gold_sales_enriched
+      WHERE sku = 'LM-BV-04' AND region = 'North' AND month_start = DATE'2026-03-01'
+      GROUP BY sku, product_name, pack_size
+    guidance: A product in a region and a month. Resolve the product to its sku first; months use month_start.
+  - question: Top 5 products by net revenue in Q3 FY2026
+    sql: |
+      SELECT sku, product_name, pack_size, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+      FROM {schema}.gold_sales_enriched
+      WHERE fiscal_quarter = 'Q3 FY2026'
+      GROUP BY sku, product_name, pack_size
+      ORDER BY net_revenue_usd DESC
+      LIMIT 5
+    guidance: Top products. Group by sku so the two pack sizes of a product stay separate.
+  - question: What was Southgate's qualifying volume in Q1 FY2026?
+    sql: |
+      SELECT distributor_id, distributor_name, fiscal_quarter, retail_net_revenue_usd, online_net_revenue_usd,
+             qualifying_net_revenue_usd
+      FROM {schema}.gold_distributor_quarterly_volume
+      WHERE distributor_id = 'D03' AND fiscal_quarter = 'Q1 FY2026'
+    guidance: Distributor (rebate) volume. Show the retail and online parts. No rebate tiers are stored.
+  - question: Which promotions starting in Q1 FY2026 had a discount above 20%, lasted more than 21 days or overlapped another promotion?
+    sql: |
+      SELECT promo_id, sku, product_name, category, region, mechanic, start_date, end_date, discount_pct,
+             duration_days, overlaps_other_promo, overlapping_promo_ids
+      FROM {schema}.gold_promotions_enriched
+      WHERE start_fiscal_quarter = 'Q1 FY2026'
+        AND (discount_pct > 20 OR duration_days > 21 OR overlaps_other_promo)
+      ORDER BY start_date, promo_id
+    guidance: Promotion checks. The thresholds always come from the question; limits can differ by category.
+  - question: Net revenue of LM-SN-02 and LM-BV-05 in Q1 FY2026, by product
+    sql: |
+      SELECT sku, product_name, pack_size, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+      FROM {schema}.gold_sales_enriched
+      WHERE sku IN ('LM-SN-02', 'LM-BV-05') AND fiscal_quarter = 'Q1 FY2026'
+      GROUP BY sku, product_name, pack_size
+      ORDER BY sku
+    guidance: A given list of SKUs (for example products found in a document). Also give the total when asked.
+  - question: Which Beverages have a list price above 3.00 USD?
+    sql: |
+      SELECT sku, product_name, pack_size, category, list_price_usd
+      FROM {schema}.gold_products
+      WHERE category = 'Beverages' AND list_price_usd > 3.00
+      ORDER BY list_price_usd DESC
+    guidance: Price checks against a ceiling given in the question.
+  - question: Promotional share of net revenue by category in FY2025
+    sql: |
+      SELECT category, ROUND(MEASURE(promo_share), 4) AS promo_share
+      FROM {schema}.mv_sales_metrics
+      WHERE fiscal_year = 2025
+      GROUP BY category
+      ORDER BY category
+    guidance: Ratio metrics come from the metric view, so they are computed over the whole group.
+
+sample_questions:
+  - What was total net revenue in Q3 FY2026?
+  - Net revenue by region and quarter in FY2025
+  - What was Northline's qualifying volume in each quarter of FY2026?
+  - Which promotions started in Q2 FY2026?
+  - Top 10 products by units sold in FY2025
+
+# Graded questions (tests/eval/expected_answers.json) and alias phrasings of them. `answer` names the expected
+# answer the result must match; scripts/check_genie.py asks these through the Genie API.
+benchmarks:
+  - {id: T1, answer: T1, question: "What was Larkmoor's total net revenue in Q2 FY2026?"}
+  - {id: T1-alias, answer: T1, question: "What were our sales in Q2 FY2026?"}
+  - {id: T2, answer: T2, question: "Which region had the highest net revenue in FY2025, and how much?"}
+  - {id: T2-alias, answer: T2, question: "Which area had the most turnover last full year (2025), and how much was it?"}
+  - {id: T3, answer: T3, question: "How many units of Kettlebright Sea Salt Kettle Chips (150 g) were sold in the West region in August 2026?"}
+  - {id: T3-alias, answer: T3, question: "How many packs of sea salt chips 150g did we sell in the western region in August 2026?"}
+  - {id: T4, answer: T4, question: "Which three products had the highest net revenue in Q1 FY2026?"}
+  - {id: T4-alias, answer: T4, question: "Top 3 SKUs by sales in Q1 FY2026?"}
+  - {id: B4-volume-alias, answer: B4, question: "What was Northline's rebate volume in Q2 FY2026?"}
+
+# Reference SQL for each graded answer (the benchmark's expected query). Checked against expected_answers.json.
+answer_sql:
+  T1: |
+    SELECT ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+    FROM {schema}.gold_sales_enriched
+    WHERE fiscal_quarter = 'Q2 FY2026'
+  T2: |
+    SELECT region, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+    FROM {schema}.gold_sales_enriched
+    WHERE fiscal_year = 2025
+    GROUP BY region
+    ORDER BY net_revenue_usd DESC
+    LIMIT 1
+  T3: |
+    SELECT sku, SUM(units) AS units
+    FROM {schema}.gold_sales_enriched
+    WHERE sku = 'LM-SN-01' AND region = 'West' AND month_start = DATE'2026-08-01'
+    GROUP BY sku
+  T4: |
+    SELECT sku, product_name, pack_size, ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd
+    FROM {schema}.gold_sales_enriched
+    WHERE fiscal_quarter = 'Q1 FY2026'
+    GROUP BY sku, product_name, pack_size
+    ORDER BY net_revenue_usd DESC
+    LIMIT 3
+  B4: |
+    SELECT distributor_id, qualifying_net_revenue_usd AS qualifying_volume_usd
+    FROM {schema}.gold_distributor_quarterly_volume
+    WHERE distributor_id = 'D01' AND fiscal_quarter = 'Q2 FY2026'

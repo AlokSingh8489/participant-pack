@@ -24,9 +24,10 @@ def test_index_is_a_triggered_delta_sync_on_docs_chunks():
     assert INDEX["endpoint_name"] == "${resources.vector_search_endpoints.docs_search.name}"
 
 
-def test_index_returns_what_a_citation_needs():
-    synced = set(INDEX["delta_sync_index_spec"]["columns_to_sync"])
-    assert {"chunk_id", "doc_id", "doc_title", "page", "text", "entity_ids_text"} <= synced
+def test_config_has_no_columns_to_sync_so_deploys_do_not_recreate_the_index():
+    """Found in the 2.6 deploy (run 47784407037): the API does not return columns_to_sync, so the CLI planned to
+    recreate the index on every deploy and CI stopped. The live index keeps the 9 columns it was created with."""
+    assert "columns_to_sync" not in INDEX["delta_sync_index_spec"]
 
 
 def test_developer_can_query_the_index():

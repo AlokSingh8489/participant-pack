@@ -28,16 +28,9 @@ resources:
         embedding_source_columns:
           - name: text
             embedding_model_endpoint_name: databricks-gte-large-en
-        columns_to_sync:
-          - chunk_id
-          - doc_id
-          - doc_title
-          - page
-          - chunk_index
-          - section
-          - text
-          - has_table
-          - entity_ids_text
+        # No columns_to_sync: the API does not return it, so the CLI saw a change on every deploy and planned to
+        # recreate the index (run 47784407037). The live index keeps the 9 columns it was created with:
+        # chunk_id, doc_id, doc_title, page, chunk_index, section, text, has_table, entity_ids_text.
       grants:
         # The developer queries the index from Claude Code and the evaluation scripts.
         - principal: ${var.developer_user}

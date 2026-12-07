@@ -165,6 +165,15 @@ flowchart LR
 3. **AI Search index (task 2.5)** `ai_workshop.as1063.docs_chunks_index`, a bundle resource on endpoint `vs-as1063`: a Delta Sync index on `docs_chunks.text`, embedded with `databricks-gte-large-en`, **TRIGGERED** (it changes only when CI syncs it, so there is no cost between deploys). It returns `chunk_id`, `doc_id`, `doc_title`, `page`, `section`, `text`, `has_table` and `entity_ids_text`; `doc_id` and `entity_ids_text` can be used as filters, e.g. to limit a search to doc 07. The developer has `SELECT` through bundle `grants`. In CI, after `docs_chunks_job`, `scripts/sync_search_index.py` waits until the index is online, syncs it and waits for the sync, and then `scripts/check_retrieval.py` asks the ground-truth document questions (D1–D4) and fails unless the cited document page is in the top 3. Ambiguous question terms ("peanut butter") are not used for chunk tags (fixed after 2.4).
 4. Check: every document has at least 1 chunk, and document 08 produces non-empty text (an OCR sanity test).
 
+### 3.2a Structured Q&A: Genie space (task 2.6)
+- **Resource:** bundle `genie_spaces.larkmoor_sales` (`resources/genie.yml`), title "Larkmoor sales (as1063)", on warehouse `7bbe2fca8b4e88bd`; the developer gets CAN_MANAGE. Its definition is the committed file `src/genie/larkmoor.geniespace.json` (serialized_space, format version 2), **generated** by `scripts/build_genie_space.py`, so nothing is configured by hand in the UI.
+- **Sources:** the five gold tables and the metric view `mv_sales_metrics`. Table and column descriptions come from the UC comments written in the pipeline SQL; they are not repeated in the space.
+- **Ontology in the space** (from `ontology/larkmoor.yaml`): metric synonyms on the measure columns ("revenue", "sales", "turnover" on `net_revenue_usd`; "rebate volume" on `qualifying_net_revenue_usd`), dimension synonyms from the metric view section, entity matching on the name columns people type (product, brand, region, distributor, retailer, mechanic). The one text instruction holds the fiscal rule, the default meaning of revenue and volume, every curated alias resolved to its filter ("Northline" → `distributor_id = 'D01'`, "sea salt chips 150g" → `sku = 'LM-SN-01'`), the ambiguous terms, and the out-of-scope topics.
+- **Curated part** (`src/genie/genie_space.yaml`): 9 example SQL queries (quarter totals, region ranking, product in a region and month, top products, distributor qualifying volume, promotions checked against thresholds **given in the question**, revenue for a SKU list, price checks, a metric-view ratio), joins to `gold_products`, sample questions, and benchmarks. Examples deliberately avoid the graded T1–T4 questions.
+- **No policy values** (ADR-0001): limits, ceilings and rebate tiers are not in the space; the instruction says to use only numbers given in the question. A test checks that example SQL uses no number its question does not state.
+- **Check in CI:** after deploy, `scripts/check_genie.py` asks T1–T4 as written and in alias phrasings ("our sales", "the western region", "sea salt chips 150g", "Northline's rebate volume") through the Genie conversation API, as the deploy service principal, and fails unless each result shows the 2.0 expected values (within a cent). The same questions are stored as space benchmarks with reference SQL.
+- **Dependency:** the deploy service principal needs the "Databricks SQL access" entitlement and CAN USE on the warehouse to create and query the space (see the plan's risks).
+
 ### 3.3 Chatbot agent (`chat-<id>`)
 - **Tools**
   - `search_documents(query)`: returns the top-k chunks with title and page.
@@ -199,7 +208,7 @@ participant-pack/                 # GitHub repo (ADR-0003)
 ├── .github/workflows/ci.yml
 └── larkmoor-lab/                 # bundle root
 ├── databricks.yml                # bundle, 1 target
-├── resources/                    # pipeline, jobs, apps, dashboard, genie, permissions
+├── resources/                    # pipeline, jobs, search index, genie space, apps, dashboard
 ├── ontology/larkmoor.yaml       # ADR-0004 single source of vocabulary
 ├── src/
 │   ├── pipeline/                 # Lakeflow SQL (bronze, gold, ontology tables)

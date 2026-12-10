@@ -10,5 +10,10 @@ line-length = 120
 # Same rules locally and in CI: ruff defaults (E4, E7, E9, F) plus import sorting.
 select = ["E4", "E7", "E9", "F", "I"]
 
+[tool.ruff.lint.per-file-ignores]
+# Databricks template files (task 2.8): they install crash diagnostics before importing anything else, on purpose.
+"src/chat_app/agent_server/start_server.py" = ["E402"]
+"src/chat_app/scripts/start_app.py" = ["E402"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

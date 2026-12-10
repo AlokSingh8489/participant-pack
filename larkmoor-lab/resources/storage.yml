@@ -5,6 +5,13 @@ resources:
       catalog_name: ${var.catalog}
       name: ${var.schema}
       comment: Larkmoor sales assistant (as1063). Managed by the bundle; deploy via GitHub Actions only.
+      grants:
+        # Task 2.8: Genie runs SQL as the chatbot app's service principal, so the app reads the gold tables and the
+        # metric view. USE CATALOG comes from the catalog's grant to account users.
+        - principal: ${resources.apps.chat_app.service_principal_client_id}
+          privileges:
+            - USE_SCHEMA
+            - SELECT
 
   volumes:
     raw:

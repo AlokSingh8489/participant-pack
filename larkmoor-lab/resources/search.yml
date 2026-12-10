@@ -36,3 +36,7 @@ resources:
         - principal: ${var.developer_user}
           privileges:
             - SELECT
+        # Task 2.8: the chatbot app searches the index as its own service principal.
+        - principal: ${resources.apps.chat_app.service_principal_client_id}
+          privileges:
+            - SELECT

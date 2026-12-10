@@ -1,0 +1,55 @@
+# Task 2.8: the chatbot app chat-<schema> (SAD section 3.3), from src/chat_app (agent-openai-agents-sdk template).
+# The app runs as its own service principal. Each entry under `resources` grants that principal access to one thing
+# and is passed to the app as an environment variable (src/chat_app/app.yaml, valueFrom = the entry's name).
+# Reading the gold tables (Genie runs SQL as the app) is granted on the schema in resources/storage.yml.
+# CI deploys the code and starts the app with `databricks bundle run -t workshop chat_app`, then asks the 12
+# example questions and X1 through /responses (scripts/check_chat.py).
+resources:
+  experiments:
+    chat_traces:
+      name: ${workspace.root_path}/chat-${var.schema}-traces
+      # MLflow traces of chat-<schema>, one per question (tool calls, search results, Genie SQL).
+      permissions:
+        - user_name: ${var.developer_user}
+          level: CAN_READ
+        # Listed here too, so deploys keep the app's access (the bundle sets this experiment's permissions).
+        - service_principal_name: ${resources.apps.chat_app.service_principal_client_id}
+          level: CAN_EDIT
+
+  apps:
+    chat_app:
+      name: chat-${var.schema}
+      description: Larkmoor sales assistant. Answers from the documents (AI Search) and the sales tables (Genie), with sources.
+      source_code_path: ../src/chat_app
+      resources:
+        - name: llm-endpoint
+          description: Hosted Claude that runs the agent.
+          serving_endpoint:
+            name: databricks-claude-sonnet-5-5
+            permission: CAN_QUERY
+        - name: genie-space
+          description: Genie space over the gold tables and the metric view (task 2.6).
+          genie_space:
+            name: Larkmoor sales (${var.schema})
+            space_id: ${resources.genie_spaces.larkmoor_sales.id}
+            permission: CAN_RUN
+        - name: sql-warehouse
+          description: Warehouse Genie runs its SQL on.
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: docs-index
+          description: AI Search index of the document chunks (task 2.5).
+          uc_securable:
+            securable_full_name: ${resources.vector_search_indexes.docs_chunks_index.name}
+            securable_type: TABLE
+            permission: SELECT
+        - name: experiment
+          description: Where the agent writes its MLflow traces.
+          experiment:
+            experiment_id: ${resources.experiments.chat_traces.id}
+            permission: CAN_EDIT
+      permissions:
+        # The developer uses the app and reads its logs. Reviewers get CAN_USE in task 3.5.
+        - user_name: ${var.developer_user}
+          level: CAN_MANAGE

@@ -16,3 +16,7 @@ resources:
       permissions:
         - user_name: ${var.developer_user}
           level: CAN_MANAGE
+        # Task 2.8: the chatbot app asks Genie as its own service principal (also granted by the app resource; listed
+        # here so deploys that set this space's permissions keep it).
+        - service_principal_name: ${resources.apps.chat_app.service_principal_client_id}
+          level: CAN_RUN

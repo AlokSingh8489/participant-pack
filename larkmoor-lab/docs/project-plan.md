@@ -70,9 +70,54 @@ All of this is built as bundle resources and deployed by CI, never by hand.
 | # | Task | Input → output | Done when | Status |
 |---|---|---|---|---|
 | 2.6 | **Genie Agent** over the gold tables **and the metric view**, with table and column descriptions, **ontology synonyms** and about 8 example SQL queries (quarters, regions, rebate volume, breaches). Connect the Databricks managed MCP servers to Claude Code (deferred from 1.1). | gold tables → Genie space | T1–T4 asked in plain English match 2.0, **also when phrased with aliases** ("Northline", "sea salt chips"); Genie API callable by the service principal | ✅ 2026-12-10: PR #18 + fix #19 (the index was recreated on every deploy because the API does not return `columns_to_sync`). Space "Larkmoor sales (as1063)" `01f1f258300f154086788c91a56e5fe9` created by the deploy SP after an admin granted Databricks SQL access and warehouse CAN USE. CI run 47862168997: all 9 questions (T1–T4 as written and with aliases, Northline rebate volume) match 2.0, asked as the SP; rechecked with my login. **Not done:** managed MCP servers, which are not enabled in the workspace ("Public Preview ... not enabled"); moved to 2.9, see N3 |
-| 2.7 | **Shared `larkmoor_tools` package** (retrieval and Genie clients) with unit tests | index + Genie → Python package | Unit tests pass with mocked clients; a live call returns results | ⏳ |
-| 2.8 | **Chatbot** from the agent app template: system prompt with citation and decline rules **plus the compact ontology generated from the YAML** (still exactly 2 tools), deployed as `chat-as1063` | tools → `/responses` + chat UI | The 12 example questions plus the decline case answered with sources | ⏳ |
-| 2.9 | **MCP server** `mcp-as1063` with `search_documents` and `query_sales`. Connect it from Claude Code. This also replaces the Databricks managed MCP servers deferred from 1.1 and 2.6 (N3). | tools → MCP app | Both tools callable from Claude Code | ⏳ |
+| 2.7 | **Shared `larkmoor_tools` package**: the two abilities both apps need, document search and asking Genie, written and tested once. CI's retrieval and Genie checks switch to it. [Details](#task-details-27-29) | index + Genie space → `src/larkmoor_tools/` | Unit tests pass with mocked clients (no network); live: D1 returns DOC-02 p.2 and T1 returns 11,562,551.25 through the package; CI checks run on the package | ⏳ |
+| 2.8 | **Chatbot** `chat-as1063` from the Databricks agent app template (MLflow `ResponsesAgent`, hosted Claude): exactly 2 tools over 2.7, a system prompt with routing, citation and decline rules **plus the compact ontology generated from the YAML**, MLflow tracing, deployed by the bundle with its own service principal. [Details](#task-details-27-29) | 2.7 tools + Claude endpoint → `/responses` + chat UI | All 12 example questions answered correctly with the right sources and X1 declined, asked through `/responses` by a CI check after deploy | ⏳ |
+| 2.9 | **MCP server** `mcp-as1063` (Python `mcp` SDK, streamable HTTP, Databricks App) with `search_documents` and `query_sales` over 2.7. Connect it from Claude Code with a project `.mcp.json` (no token in Git). This also replaces the Databricks managed MCP servers deferred from 1.1 and 2.6 (N3). [Details](#task-details-27-29) | tools → MCP app | Both tools callable from Claude Code | ⏳ |
+
+#### Task details (2.7-2.9)
+
+The brief asks for two ways in (a chatbot and an MCP server) to the same two abilities: search the documents and ask Genie about the tables. **2.7** builds the abilities once, **2.8** and **2.9** are thin apps on top. Keeping 2.7 separate means a failing chatbot answer can be traced to the agent or to the tools, and fixes are made in one place.
+
+```
+              larkmoor_tools (2.7)
+       search documents  ·  ask Genie  ·  tested once
+            /                               \
+ chat-as1063 (2.8)                       mcp-as1063 (2.9)
+ prompt + agent loop + chat UI           MCP tools for Claude Code
+```
+
+**2.7 Shared `larkmoor_tools` package**
+- **Where:** `src/larkmoor_tools/` with its own `pyproject.toml`. How each app gets it (a wheel built in CI and referenced from the app's `requirements.txt`, or the package copied into each app's source folder) is decided and recorded in this task.
+- **Configuration:** index name, Genie space id, catalog and schema come from environment variables set by the bundle, never hard-coded. Auth is the Databricks SDK default: the app's service principal in an app, the deploy service principal in CI, my `larkmoor` profile locally.
+- **`search_documents(query, k=5, doc_id=None)`:** queries `docs_chunks_index` (filter on `doc_id` when given) and returns chunks with `chunk_id`, `doc_id`, `doc_title`, `page`, `section`, `text` and score, plus a ready citation string `Doc title (DOC-xx), p. N`. Compare plain and hybrid search on D1-D4 and keep the better one (D2 ranks 2nd today).
+- **`ask_genie(question, conversation_id=None)`:** starts or continues a Genie conversation, polls until done with a timeout, retries on rate limits, and returns Genie's text, the SQL it ran, column names, rows (capped, e.g. 50, with the total count), the tables used and the conversation id. Failures (Genie error, timeout, no query) come back as a result with a status, not an exception, so the agent can say what went wrong.
+- **Reuse:** `scripts/check_retrieval.py` and `scripts/check_genie.py` call the package, so every deploy exercises it.
+- **Tests:** unit tests with a mocked SDK client: response parsing, filters, the poll states (completed, failed, timeout), rate-limit retry, row cap and empty results. A few live tests, marked and skipped by default, run against the real index and space.
+
+**2.8 Chatbot `chat-as1063`**
+- **Template:** the Databricks agent app template (MLflow `ResponsesAgent` behind the MLflow agent server), in `src/chat_app/`, deployed by the bundle as the app `chat-as1063`.
+- **Model:** `databricks-claude-sonnet-5-5` (SAD section 2), set by an environment variable so Opus can be tried in 3.3; temperature 0.
+- **Exactly 2 tools:** `search_documents` and `ask_genie`, thin wrappers over 2.7 with clear descriptions and parameter schemas. A limit on tool calls per question (e.g. 6) stops loops.
+- **System prompt**, generated from the ontology by a script into a committed file, with a test that it is up to date (like the metric view and the Genie space):
+  1. classify the question as documents, tables or both;
+  2. for "both", get the rule or threshold from the documents first, then ask Genie with the threshold written in (ADR-0001);
+  3. cite every fact as `[Doc title, p. N]` or `[table: gold_...]`;
+  4. if neither tool gives evidence, say "I don't have that information" and never use general knowledge;
+  5. the compact ontology: aliases and ambiguous terms, metric meanings, the fiscal rule, rule-to-document pointers (`ont_rule_references`) and the out-of-scope list. Kept to a few thousand tokens.
+- **App identity and grants (bundle):** the app's service principal gets CAN QUERY on the Claude endpoint, CAN RUN on the Genie space, CAN USE on the SQL warehouse and SELECT on the index. These are the app's own permissions, as the brief requires.
+- **Tracing:** MLflow tracing on, so every tool call (search query and chunks returned, Genie question and SQL) can be read in 3.2-3.3.
+- **Check:** `scripts/check_chat.py` runs in CI after deploy. It asks the 12 example questions and X1 through `/responses` and checks the expected numbers, the cited document and page (or table), and the decline. Latency is recorded against the PRD targets (under 20 s single-source, under 45 s multi-source).
+
+**2.9 MCP server `mcp-as1063`**
+- **Server:** Python `mcp` SDK (FastMCP) with streamable HTTP, in `src/mcp_app/`, deployed by the bundle as the app `mcp-as1063`. It is reached through workspace OAuth, like any Databricks App.
+- **Tools:**
+  - `search_documents(query, k=5, doc_id=None)`: chunks with citations, from 2.7.
+  - `query_sales(question)`: Genie's answer, its SQL and the rows, from 2.7.
+
+  The optional read-only `run_sql` (SAD 3.4) is left for later.
+- **Grants:** the app's service principal gets the same data grants as the chatbot, except the Claude endpoint (the MCP server calls no LLM).
+- **Claude Code:** a project `.mcp.json` pointing at `https://<app url>/mcp`, with the token from an environment variable (`databricks auth token -p larkmoor`), never in Git. This is the "MCP tool called from Claude Code" moment in the demo video (4.11).
+- **Tests and check:** unit tests that both tools are registered with the right schemas and call 2.7 (mocked). In CI after deploy, `scripts/check_mcp.py` lists the tools and calls each once, for example with D1 and T1. The same check becomes part of the smoke test in 3.6.
 
 **M2: End-to-end slice.** All 12 example questions plus the decline case can be asked through `/responses` and the MCP server, both deployed by CI.
 
@@ -133,7 +178,7 @@ Points decided during the build that the SAD's production-scale section (section
 | The scanned PDF (08) parses poorly | Low–Med | Med | Check its parsed text early. Test D3. |
 | Retrieval misses a product in the allergen list (B2) | Med | High | Keep the catalog's tables in whole chunks, use higher `k`, test B2 variants. |
 | App service principal lacks grants (Genie, endpoints) | High | High | Declare grants in the bundle. Smoke test after deploy. |
-| **Deploy service principal has no "Databricks SQL access" entitlement** (found 2026-12-06: creating a SQL-warehouse job failed with 403). Likely to block bundle-deployed **Genie space (2.6)** and **dashboard (2.9)**. **Resolved 2026-12-10:** an admin granted the entitlement and warehouse CAN USE; the SP created and queried the Genie space | Closed | High | Metric view job switched to a serverless Python task. Ask a workshop admin to grant the entitlement to `sp-ai-workspace-deploy` before 2.6; fallback: create Genie/dashboard via API as the SP if allowed, else document the gap. |
+| **Deploy service principal has no "Databricks SQL access" entitlement** (found 2026-12-06: creating a SQL-warehouse job failed with 403). Likely to block bundle-deployed **Genie space (2.6)** and **dashboard (3.4)**. **Resolved 2026-12-10:** an admin granted the entitlement and warehouse CAN USE; the SP created and queried the Genie space | Closed | High | Metric view job switched to a serverless Python task. Ask a workshop admin to grant the entitlement to `sp-ai-workspace-deploy` before 2.6; fallback: create Genie/dashboard via API as the SP if allowed, else document the gap. |
 | Local Claude Code ↔ Databricks connection blocked (SSO, network, MCP servers not enabled) | **Happened** (2026-12-10: managed MCP servers not enabled) | Med | CLI + SSO work (task 1.1), so development is unaffected: Claude Code uses the CLI, the SQL Statement API, the Genie and Vector Search APIs. Claude Code connects to our own MCP app in 2.9; managed servers optional if an admin enables the preview (N3). |
 | Local session used to deploy by accident | Low | High | Deploy rule in 1.1. Local profile kept to validate and read-only use. |
 | CI credentials or runner delayed | Med | High | Ask CloudOps on day 1. Build locally with `bundle validate` meanwhile, but do not deploy by hand. |
@@ -156,3 +201,4 @@ Points decided during the build that the SAD's production-scale section (section
 | 2026-12-06 | Added the ontology layer (ADR-0004): new task 2.2c (ontology tables + UC metric view); entity tagging in 2.4; filters in 2.5; synonyms and metric view in 2.6; compact ontology in the 2.8 prompt; alias questions and a with/without score in 3.1 and 3.2. | Raise accuracy on name, metric and time variations and on finding the right document. User chose pointers only (no rule values), a metric view, and full scope. |
 | 2026-12-06 | Added "Notes for finalising the SAD" with N1 (pipeline refresh: deploy-triggered materialized views now; scheduled or file-arrival triggers with streaming tables in production), linked from deliverable 4.3. | Keep the production-scale reasoning from the task 2.1 review so the SAD covers it at submission. |
 | 2026-12-10 | Task 2.6 closed without the managed MCP servers (not enabled in the workspace). Claude Code MCP connection moved to 2.9 (our own `mcp-as1063`); note N3 added; SP SQL entitlement risk closed. | User decision: close 2.6 now rather than wait for an admin to enable the preview. |
+| 2026-12-10 | Tasks 2.7–2.9 detailed (package API, chatbot prompt, model, grants and CI check, MCP tools and Claude Code connection); risk row fixed: the dashboard is task 3.4, not 2.9. | User asked for more detail on why 2.7–2.9 exist and what each contains. |

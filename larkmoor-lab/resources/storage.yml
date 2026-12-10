@@ -12,6 +12,11 @@ resources:
           privileges:
             - USE_SCHEMA
             - SELECT
+        # Task 2.9: the same for the MCP server's service principal.
+        - principal: ${resources.apps.mcp_app.service_principal_client_id}
+          privileges:
+            - USE_SCHEMA
+            - SELECT
 
   volumes:
     raw:

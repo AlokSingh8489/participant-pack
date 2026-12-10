@@ -1,0 +1,35 @@
+# Task 2.9: the MCP server mcp-<schema> (SAD section 3.4), from src/mcp_app (mcp-server-hello-world template).
+# Two tools, search_documents and query_sales, over the same index and Genie space as the chatbot. The app runs
+# as its own service principal; each entry under `resources` grants it access to one thing and is passed to the app
+# as an environment variable (src/mcp_app/app.yaml). It calls no LLM, so it has no serving endpoint.
+# Reading the gold tables (Genie runs SQL as the app) is granted on the schema in resources/storage.yml.
+# CI deploys and starts it with `databricks bundle run -t workshop mcp_app`, then scripts/check_mcp.py lists the
+# tools and calls each once. Claude Code connects through the repository's .mcp.json.
+resources:
+  apps:
+    mcp_app:
+      name: mcp-${var.schema}
+      description: Larkmoor sales MCP server. Tools search_documents (AI Search) and query_sales (Genie), streamable HTTP at /mcp.
+      source_code_path: ../src/mcp_app
+      resources:
+        - name: genie-space
+          description: Genie space over the gold tables and the metric view (task 2.6).
+          genie_space:
+            name: Larkmoor sales (${var.schema})
+            space_id: ${resources.genie_spaces.larkmoor_sales.id}
+            permission: CAN_RUN
+        - name: sql-warehouse
+          description: Warehouse Genie runs its SQL on.
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: docs-index
+          description: AI Search index of the document chunks (task 2.5).
+          uc_securable:
+            securable_full_name: ${resources.vector_search_indexes.docs_chunks_index.name}
+            securable_type: TABLE
+            permission: SELECT
+      permissions:
+        # The developer connects Claude Code and reads the logs. Reviewers get CAN_USE in task 3.5.
+        - user_name: ${var.developer_user}
+          level: CAN_MANAGE

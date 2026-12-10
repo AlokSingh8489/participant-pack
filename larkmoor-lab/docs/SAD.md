@@ -197,7 +197,13 @@ flowchart LR
 ### 3.4 MCP server (`mcp-<id>`)
 - `search_documents(query, k=5)`: AI Search, same index as the chatbot
 - `query_sales(question)`: Genie conversation API
-- Optional `run_sql(sql)`: read-only, limited to `gold_*`, with a row cap
+- Optional `run_sql(sql)`: read-only, limited to `gold_*`, with a row cap (not built; left for later)
+- **Built (task 2.9):**
+  - **Code:** `src/mcp_app/`, from the Databricks `mcp-server-hello-world` template (FastMCP on FastAPI, streamable HTTP at `/mcp`, stateless, the template's security headers and Origin check). `server/tools.py` replaces the example tools with `search_documents(query, k=5, doc_id=None)` and `query_sales(question, conversation_id=None)`. Both return the 2.7 package's `to_dict()`: passages with a `citation`, or Genie's answer with its SQL, tables, rows (first 50) and a `conversation_id` for follow-ups. Errors come back as `ok: false` and `error`. The docstrings tell the client when to use each tool.
+  - **Identity:** the app's own service principal, with the chatbot's data access except the Claude endpoint, since the MCP server calls no LLM. The app's resources grant CAN RUN on the Genie space, CAN USE on the warehouse and SELECT on the index. The schema grant gives it SELECT on the gold tables. The principal is also listed in the Genie and index permissions so redeploys keep it.
+  - **Callers:** sign in with workspace OAuth, like any Databricks App (CAN USE on the app). Claude Code connects through the repository's `.mcp.json` (server `larkmoor-sales`, URL of `mcp-as1063`). The bearer token is read from the environment variable `DATABRICKS_MCP_TOKEN`, filled from `databricks auth token -p larkmoor`, and is never in Git. This replaces the Databricks managed MCP servers, which are not enabled in the workspace (plan note N3).
+  - **Check:** CI runs `bundle run mcp_app`, then `scripts/check_mcp.py` speaks MCP over HTTP without a client library. It initializes, checks that exactly the two tools are listed, and calls each once: D1 must return a DOC-02 passage containing 25%, and T1 must run SQL on a gold table returning 11,562,551.25.
+  - **Local result (2026-12-10, my login):** both tools listed; D1 in 4.5 s (DOC-02 p. 2 first), T1 in 19.2 s (Genie). A request with the deployed app's Host header is accepted, and a browser request from a foreign Origin gets 403.
 
 The chatbot and MCP server share one `larkmoor_tools` Python package, so the tool logic is written and tested once.
 
@@ -208,7 +214,7 @@ The chatbot and MCP server share one `larkmoor_tools` Python package, so the too
 - **Transport:** every call goes through one `do(method, path, body, query)` interface. In production it is the Databricks SDK API client with default authentication (the app's service principal in an app, the deploy service principal in CI, the `larkmoor` profile locally), wrapped with retries on rate limits. Tests pass a fake, so the unit tests need no network and no SDK.
 - **Configuration:** `LarkmoorTools.from_env()` reads `LARKMOOR_INDEX`, `LARKMOOR_GENIE_SPACE_ID` and optionally `LARKMOOR_SEARCH_QUERY_TYPE`, set by the bundle on each app. No ids are in the package code (a test checks).
 - **Used by CI:** `scripts/check_retrieval.py` and `scripts/check_genie.py` call the package, so every deploy exercises it as the service principal.
-- **How the apps get it (decided in 2.8):** build the wheel from `src/larkmoor_tools` and ship it with each app's source.
+- **How the apps get it (decided in 2.8):** an app only receives its own folder, so each app carries a committed copy of the package (`src/chat_app/larkmoor_tools`, `src/mcp_app/larkmoor_tools`), refreshed by `scripts/vendor_tools.py`. Tests fail if a copy differs from `src/larkmoor_tools`, so the code is still written once. (The earlier plan was to ship a wheel; a copy needs no build step and works the same locally and deployed.)
 
 ### 3.5 Dashboard
 Pages:

@@ -40,3 +40,7 @@ resources:
         - principal: ${resources.apps.chat_app.service_principal_client_id}
           privileges:
             - SELECT
+        # Task 2.9: and the MCP server's.
+        - principal: ${resources.apps.mcp_app.service_principal_client_id}
+          privileges:
+            - SELECT

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "larkmoor-sales": {
+      "type": "http",
+      "url": "https://mcp-as1063-7405606500222207.7.azure.databricksapps.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DATABRICKS_MCP_TOKEN}"
+      }
+    }
+  }
+}

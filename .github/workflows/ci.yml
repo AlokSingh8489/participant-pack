@@ -73,3 +73,6 @@ jobs:
       # Task 2.8: deploy the chatbot's code and start it, then ask the 12 example questions and X1 through /responses.
       - run: databricks bundle run -t workshop chat_app
       - run: python3 scripts/check_chat.py --app chat-as1063
+      # Task 2.9: deploy and start the MCP server, then list its tools and call each once (D1, T1).
+      - run: databricks bundle run -t workshop mcp_app
+      - run: python3 scripts/check_mcp.py --app mcp-as1063

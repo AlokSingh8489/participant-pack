@@ -20,3 +20,6 @@ resources:
         # here so deploys that set this space's permissions keep it).
         - service_principal_name: ${resources.apps.chat_app.service_principal_client_id}
           level: CAN_RUN
+        # Task 2.9: the MCP server's query_sales tool, as its own service principal.
+        - service_principal_name: ${resources.apps.mcp_app.service_principal_client_id}
+          level: CAN_RUN

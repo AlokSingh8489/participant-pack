@@ -1,8 +1,8 @@
 """Task 2.8: copy the shared larkmoor_tools package (src/larkmoor_tools) into each app's source folder.
 
 A Databricks App only receives the files under its source folder, so each app (chat_app now, mcp_app in 2.9)
-carries a copy of the package. The copies are committed; tests/test_chat_app.py fails if a copy differs from
-src/larkmoor_tools, so the code is still written in one place.
+carries a copy of the package. The copies are committed; tests/test_chat_app.py and tests/test_mcp_app.py fail
+if a copy differs from src/larkmoor_tools, so the code is still written in one place.
 
     python3 scripts/vendor_tools.py            # refresh the copies
     python3 scripts/vendor_tools.py --check    # exit 1 if a copy is out of date
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "larkmoor_tools" / "larkmoor_tools"
-APPS = ["chat_app"]
+APPS = ["chat_app", "mcp_app"]
 
 
 def targets() -> list:

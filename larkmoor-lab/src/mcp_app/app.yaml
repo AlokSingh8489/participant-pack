@@ -1,0 +1,10 @@
+# Task 2.9: MCP server mcp-<schema>, from the Databricks mcp-server-hello-world template.
+# valueFrom = the name of an app resource in resources/mcp_app.yml; Databricks passes its value (an id or name).
+command: ["uv", "run", "mcp-server"]
+env:
+  - name: LARKMOOR_GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: LARKMOOR_INDEX
+    valueFrom: docs-index
+  - name: LARKMOOR_SEARCH_QUERY_TYPE
+    value: HYBRID

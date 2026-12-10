@@ -194,6 +194,15 @@ flowchart LR
 
 The chatbot and MCP server share one `larkmoor_tools` Python package, so the tool logic is written and tested once.
 
+### 3.4a Shared tools package `larkmoor_tools` (task 2.7)
+- **Where:** `src/larkmoor_tools/` (`pyproject.toml`, builds as the wheel `larkmoor_tools-0.1.0`; depends only on `databricks-sdk`).
+- **`search_documents(query, k=5, doc_id=None)`** → `SearchResult` with `Chunk`s (`chunk_id`, `doc_id`, `doc_title`, `page`, `section`, `text`, `score`, and `citation` = `Doc title (DOC-xx), p. N`). **Hybrid search** (vector + keyword) by default, `ANN` as an option: on D1–D4 both put the cited page in the top 3 at the same ranks; hybrid nearly ties D2 (0.992 vs 0.992) and should help exact codes such as SKUs.
+- **`ask_genie(question, conversation_id=None)`** → `GenieAnswer` with `status`, Genie's `text`, the `sql` it ran, `columns`, `rows` (capped at 50, with `row_count` and `truncated`), `tables` read from the SQL, and the conversation and message ids, so a follow-up continues the same conversation. Errors, timeouts and answers without a query come back as a status and an `error`, never as an exception, so the agent can report them.
+- **Transport:** every call goes through one `do(method, path, body, query)` interface. In production it is the Databricks SDK API client with default authentication (the app's service principal in an app, the deploy service principal in CI, the `larkmoor` profile locally), wrapped with retries on rate limits. Tests pass a fake, so the unit tests need no network and no SDK.
+- **Configuration:** `LarkmoorTools.from_env()` reads `LARKMOOR_INDEX`, `LARKMOOR_GENIE_SPACE_ID` and optionally `LARKMOOR_SEARCH_QUERY_TYPE`, set by the bundle on each app. No ids are in the package code (a test checks).
+- **Used by CI:** `scripts/check_retrieval.py` and `scripts/check_genie.py` call the package, so every deploy exercises it as the service principal.
+- **How the apps get it (decided in 2.8):** build the wheel from `src/larkmoor_tools` and ship it with each app's source.
+
 ### 3.5 Dashboard
 Pages:
 1. Net revenue: a quarterly trend, a region × category matrix and KPI tiles.

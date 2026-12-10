@@ -70,3 +70,6 @@ jobs:
       - run: python3 scripts/check_retrieval.py --index ai_workshop.as1063.docs_chunks_index --top 3
       # Task 2.6: ask the Genie space T1-T4 and alias phrasings as the service principal; answers must match 2.0.
       - run: python3 scripts/check_genie.py --title "Larkmoor sales (as1063)"
+      # Task 2.8: deploy the chatbot's code and start it, then ask the 12 example questions and X1 through /responses.
+      - run: databricks bundle run -t workshop chat_app
+      - run: python3 scripts/check_chat.py --app chat-as1063

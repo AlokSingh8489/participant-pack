@@ -1,0 +1,27 @@
+# Databricks App config for chat-<schema> (task 2.8). Started with `uv run start-app`: the agent server (MLflow
+# AgentServer, POST /responses and /invocations) on port 8000 plus the template's chat UI.
+# valueFrom names are the app resources declared in resources/chat_app.yml; the bundle grants the app's service
+# principal access to each of them.
+command: ["uv", "run", "start-app"]
+
+env:
+  - name: MLFLOW_TRACKING_URI
+    value: "databricks"
+  - name: MLFLOW_REGISTRY_URI
+    value: "databricks-uc"
+  - name: API_PROXY
+    value: "http://localhost:8000/invocations"
+  - name: CHAT_APP_PORT
+    value: "3000"
+  - name: CHAT_PROXY_TIMEOUT_SECONDS
+    value: "300"
+  - name: MLFLOW_EXPERIMENT_ID
+    valueFrom: "experiment"
+  - name: LLM_MODEL
+    valueFrom: "llm-endpoint"
+  - name: LARKMOOR_GENIE_SPACE_ID
+    valueFrom: "genie-space"
+  - name: LARKMOOR_INDEX
+    valueFrom: "docs-index"
+  - name: LARKMOOR_SEARCH_QUERY_TYPE
+    value: "HYBRID"

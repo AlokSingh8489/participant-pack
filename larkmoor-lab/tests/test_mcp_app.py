@@ -174,3 +174,31 @@ def test_ci_starts_the_mcp_app_after_the_chatbot_then_checks_it():
              "check_mcp.py --app mcp-as1063"]
     positions = [ci.index(step) for step in order]
     assert positions == sorted(positions)
+
+
+# --- Claude Code launcher and guide --------------------------------------------------------------------------
+LAUNCHER = ROOT / "scripts" / "claude_mcp.sh"
+
+
+def test_launcher_fills_the_variable_mcp_json_reads_and_never_prints_the_token():
+    import os
+    import subprocess
+
+    script = LAUNCHER.read_text()
+    assert os.access(LAUNCHER, os.X_OK)
+    assert subprocess.run(["bash", "-n", str(LAUNCHER)]).returncode == 0
+    assert "export DATABRICKS_MCP_TOKEN" in script and "databricks auth token" in script
+    assert "larkmoor-sales" in script and 'exec claude "$@"' in script
+    for line in script.splitlines():
+        if line.lstrip().startswith(("echo", "printf")) and "DATABRICKS_MCP_TOKEN" in line:
+            raise AssertionError(f"prints the token: {line}")
+    header = json.loads((ROOT.parent / ".mcp.json").read_text())["mcpServers"]["larkmoor-sales"]["headers"]
+    assert "${DATABRICKS_MCP_TOKEN}" in header["Authorization"]
+
+
+def test_guide_documents_the_launcher_the_tools_and_the_server_name():
+    guide = (ROOT / "docs" / "claude-code-mcp.md").read_text()
+    for text in ("scripts/claude_mcp.sh", "query_sales", "search_documents", "larkmoor-sales", "/mcp",
+                 "databricks auth login -p larkmoor", "--check"):
+        assert text in guide, text
+    assert "docs/claude-code-mcp.md" in (APP / "README.md").read_text()

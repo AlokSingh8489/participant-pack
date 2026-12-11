@@ -25,15 +25,9 @@ Copied from the Databricks app template `mcp-server-hello-world`
 
 ## Connect from Claude Code
 
-The repository's `.mcp.json` points Claude Code at `https://<app url>/mcp`. The token comes from an environment
-variable and is never stored in Git:
-
-```bash
-export DATABRICKS_MCP_TOKEN=$(databricks auth token -p larkmoor | jq -r .access_token)
-claude   # from the repository root; approve the "larkmoor-sales" server, then /mcp to check it
-```
-
-The token lasts about an hour. Export a new one and restart Claude Code when it expires.
+Run `larkmoor-lab/scripts/claude_mcp.sh`: it gets a fresh token, checks the server and starts Claude Code with the
+repository's `.mcp.json`. The full guide, with example questions and troubleshooting, is
+[docs/claude-code-mcp.md](../../docs/claude-code-mcp.md).
 
 ## Run locally
 

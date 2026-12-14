@@ -1,0 +1,17 @@
+{
+  "type": "deck",
+  "canvas": "wide",
+  "theme": "/Users/as-mac-0758/.claude/skills/deck/themes/neutral.json",
+  "client": "Larkmoor Foods (fictional)",
+  "spelling": "US",
+  "overrides": {},
+  "budgets": {},
+  "series": [],
+  "deliverable": "kickoff-deck.pptx",
+  "build": [
+    "{python}",
+    "/Users/as-mac-0758/Desktop/participant-pack/larkmoor-lab/docs/kickoff-deck/build.py",
+    "--out",
+    "{out}"
+  ]
+}

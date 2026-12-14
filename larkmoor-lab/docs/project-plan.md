@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| Duration | 4 weeks from workshop day (W0 = workshop day; set the real date) |
+| Duration | 4 weeks from workshop day. Work started 2026-12-04; submission is due at the end of week 4 |
+| Status (2026-12-14) | M0–M2 reached. Phase 3 half done and paused: workspace access is temporarily off, so 3.1 and 3.4 are finished locally and not pushed. Phase 4 documents finalised meanwhile (4.1–4.5) |
 | Mode | Individual, AI-assisted (Claude Code). Decisions recorded in the methodology workbook. |
 | Related | [PRD](PRD.md), [SAD](SAD.md), [ADRs](adr/) |
 
@@ -21,9 +22,9 @@ The first goal is one question answered end to end through CI/CD, deployed with 
 | Tech stack and architecture | [SAD.md](SAD.md) | ✅ draft |
 | Key decision: cross-source questions | [ADR-0001](adr/0001-cross-source-questions.md) | ✅ proposed; accepted 2026-12-14 (task 4.5) |
 | Ground-truth answers for the 12 example questions | Moved to task 2.0 | ➡️ |
-| Resolve open questions (employee ID, Claude endpoint, Genie API, CI credentials) | PRD section 9 closed | ⏳ |
+| Resolve open questions (employee ID, Claude endpoint, Genie API, CI credentials) | PRD section 9 closed | ✅ 2026-12-05 (Genie for service principals confirmed 2026-12-10) |
 
-**M0: Plan approved.**
+**M0: Plan approved.** ✅ Reached 2026-12-05: open questions closed, ADR-0002 and ADR-0003 accepted.
 
 ### Phase 1: Setup and configuration (week 1)
 The goal is to be "good to go": every connection, credential and empty deploy path works before any product code is written.
@@ -38,7 +39,7 @@ The goal is to be "good to go": every connection, credential and empty deploy pa
 
 > **Rule for 1.1:** the local Claude Code connection is for **development and inspection only**: reading data, running ad-hoc SQL, `bundle validate`, and testing tools against dev resources. Every deploy (`bundle deploy`) goes through CI (GitHub Actions, ADR-0003). Local auth uses the developer's own OAuth login. CI uses a separate service principal.
 
-**M1: Good to go.** Claude Code is connected to the workspace, all resources are confirmed, CI creates the schema and volume, and CI uploads the source data, which passes the contract check.
+**M1: Good to go.** Claude Code is connected to the workspace, all resources are confirmed, CI creates the schema and volume, and CI uploads the source data, which passes the contract check. ✅ Reached 2026-12-05 (tasks 1.1–1.5).
 
 ### Phase 2: Build tables, documents and agents (week 2)
 All of this is built as bundle resources and deployed by CI, never by hand.
@@ -119,7 +120,7 @@ The brief asks for two ways in (a chatbot and an MCP server) to the same two abi
 - **Claude Code:** a project `.mcp.json` pointing at `https://<app url>/mcp`, with the token from an environment variable (`databricks auth token -p larkmoor`), never in Git. This is the "MCP tool called from Claude Code" moment in the demo video (4.11).
 - **Tests and check:** unit tests that both tools are registered with the right schemas and call 2.7 (mocked). In CI after deploy, `scripts/check_mcp.py` lists the tools and calls each once, for example with D1 and T1. The same check becomes part of the smoke test in 3.6.
 
-**M2: End-to-end slice.** All 12 example questions plus the decline case can be asked through `/responses` and the MCP server, both deployed by CI.
+**M2: End-to-end slice.** All 12 example questions plus the decline case can be asked through `/responses` and the MCP server, both deployed by CI. ✅ Reached 2026-12-10: 13/13 through the deployed chatbot (CI run 48502578901), MCP server deployed and checked (CI run 48561023913).
 
 ### Phase 3: Quality, dashboard and access (week 3)
 Once the end-to-end slice works, make the answers correct and reliable on questions the reviewers have not shown us, then add the dashboard and reviewer access.
@@ -131,9 +132,9 @@ Once the end-to-end slice works, make the answers correct and reliable on questi
 | 3.3 | **Tuning loop.** Run, read the failing traces, fix the cause, run again. Each fix goes where the trace points: search failures → chunk size, overlap, `k`, hybrid search, keeping tables in one chunk; wrong SQL → Genie instructions, column descriptions, example SQL; wrong figures → gold table logic; skipped step, missing citation or guessing → system prompt. Log the notable fixes and AI overrides in the methodology workbook's Decision Log. | Eval scores trending to target; Decision Log entries | ⏳ |
 | 3.4 | **AI/BI dashboard** on the gold tables. Page 1, net revenue: KPI tiles, quarterly trend, region × category breakdown. Page 2, promotions: count, discount spend, promo share of revenue by category, promotion list. Filters: region, category, quarter. Exported as `.lvdash.json` and deployed by the bundle. | Live dashboard deployed by CI | 🔄 2026-12-14, local only (workspace access temporarily off): generated `src/dashboard/larkmoor_sales.lvdash.json` (2 pages, global filters region/category/quarter), `resources/dashboard.yml`, post-deploy check `scripts/check_dashboard.py` in CI, 11 offline tests. Not yet deployed or seen rendered: the widget JSON follows two Databricks exports but was written without the UI |
 | 3.5 | **Reviewer access.** In the bundle, give `ai-native-reviewers` CAN USE on `chat-<id>` and `mcp-<id>`, and access to the Genie Agent and the dashboard. Every deploy re-applies the grants. | Grants in `resources/` | ⏳ |
-| 3.6 | **Post-deploy smoke test in CI.** After every deploy, send 2–3 known questions to `chat-<id>/responses` (checking the answer and the citation) and call each MCP tool once. A failure turns the pipeline red. | `smoke` stage in `.gitlab-ci.yml` | ⏳ |
+| 3.6 | **Post-deploy smoke test in CI.** After every deploy, send 2–3 known questions to `chat-<id>/responses` (checking the answer and the citation) and call each MCP tool once. A failure turns the pipeline red. | Post-deploy checks in `.github/workflows/ci.yml` | 🔄 Mostly covered by the checks added in each task: every deploy already asks the 12 examples and X1 through `/responses` (2.8), calls both MCP tools (2.9) and checks retrieval, Genie and the dashboard totals. Left: decide whether to keep the full 13-question check on every deploy or trim it to 2–3 questions for speed |
 
-**M3: Feature complete.** 12/12 on the brief's examples, at least 85% on the extended set, 100% correct declines. The dashboard is live with filters, the reviewers have access, and every deploy ends with a passing smoke test.
+**M3: Feature complete** (not reached; waits for workspace access). 12/12 on the brief's examples, at least 85% on the extended set, 100% correct declines. The dashboard is live with filters, the reviewers have access, and every deploy ends with a passing smoke test.
 
 ### Phase 4: Deliverables and submission (week 4)
 Each item below is something that must exist at submission. Some are started earlier; week 4 is when they are finished and checked.
@@ -144,7 +145,7 @@ Each item below is something that must exist at submission. Some are started ear
 | 4.1 | README | How to set up, deploy and use the product, for an engineer who has never seen it. Tested with a dry run. | `README.md` | 🔄 2026-12-14: `README.md` written (what it is, how it works, layout, set up incl. secrets and deploying under another ID, deploy steps, use, develop, generated files, troubleshooting, documents). Dry run from a fresh clone with Python 3.11: install, ruff, 165 tests and all generator checks pass; it found that `.venv/` and caches were not ignored (fixed). Workspace steps (sign-in, using the apps) not dry-run while access is off |
 | 4.2 | PRD | Users, their questions, scope, out of scope, success measures | `docs/PRD.md` | ✅ 2026-12-14: v1.0. Updated to the build (app names, Genie for leadership, testing and security requirements, 39-question eval set); decline rule clarified (margins are answered when doc 05 states them); new section 10 maps every requirement to its status and evidence; two open questions added (GitHub acceptance, workspace access). Local only |
 | 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ 2026-12-14: v1.0, describes the system as built. Stack, diagram (ontology, metric view, Genie as a surface), layout and security rewritten from the code; cost per component; section 7 adds data refresh (N1), document refresh (N2), MCP access (N3) and a workshop-vs-production table; new section 8, known limitations. Local only |
-| 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ live, finalise |
+| 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ 2026-12-14: milestones dated, status line added, 3.6 corrected (GitHub, mostly covered), risks and change log brought up to date. Kept live until submission. Local only |
 | 4.5 | ADRs (at least 1) | A decision with real options weighed | `docs/adr/` | ✅ 2026-12-14: ADR-0001 accepted with an Outcome section (evidence from CI); outcomes added to ADR-0003 and ADR-0004 (margins conflict, metric view as a Python task, gain still to measure); new [ADR-0005](adr/0005-own-mcp-server-for-claude-code.md) (own MCP server, not the managed ones) and [ADR-0006](adr/0006-configuration-generated-as-code.md) (configuration generated from committed sources). Local only |
 | 4.6 | Kickoff deck (.pptx) | 8–12 slides for Larkmoor leadership: problem, proposed product, architecture, plan, risks. Made with AI. **Drafted in week 2** from the PRD and SAD, finalised in week 4. | `docs/kickoff-deck.pptx` | ⏳ |
 
@@ -186,6 +187,9 @@ Points decided during the build that the SAD's production-scale section (section
 | UC metric views not supported in the workspace or by the deploy service principal | Med | Med | Detected in 2.2c by the first CI run; fall back to gold columns + Genie instructions (ADR-0004) |
 | Ontology aliases go stale or clash | Low | Med | Product, store and distributor entities are generated from bronze; CI tests for duplicate aliases and broken rule pointers |
 | Scope creep from the optional extras | Med | Med | Optional extras only after M3. |
+| **Workspace access lost** during the build | **Happened** 2026-12-14 | High | Work that needs no workspace continues locally and is committed without pushing (3.1, 3.4, 4.1–4.5), each on its own stacked branch, so it can be pushed and merged in order. Deploy-dependent items (3.2, 3.5, deploy checks of 3.1 and 3.4, 4.7–4.11) wait. If access is not back by week 4, ask the organisers for an extension or another workspace |
+| Organisers do not accept GitHub instead of GitLab | Low–Med | High | Ask before submission (4.7). The bundle and tests move unchanged; only `ci.yml` would be rewritten as `.gitlab-ci.yml` (ADR-0003) |
+| Dashboard JSON written without the UI fails to render | Med | Med | Generator follows two Databricks exports; `bundle validate` passes; the first deploy and `check_dashboard.py` are the real test (ADR-0006) |
 
 ## Change log
 | Date | Change | Why |
@@ -202,3 +206,8 @@ Points decided during the build that the SAD's production-scale section (section
 | 2026-12-06 | Added "Notes for finalising the SAD" with N1 (pipeline refresh: deploy-triggered materialized views now; scheduled or file-arrival triggers with streaming tables in production), linked from deliverable 4.3. | Keep the production-scale reasoning from the task 2.1 review so the SAD covers it at submission. |
 | 2026-12-10 | Task 2.6 closed without the managed MCP servers (not enabled in the workspace). Claude Code MCP connection moved to 2.9 (our own `mcp-as1063`); note N3 added; SP SQL entitlement risk closed. | User decision: close 2.6 now rather than wait for an admin to enable the preview. |
 | 2026-12-10 | Tasks 2.7–2.9 detailed (package API, chatbot prompt, model, grants and CI check, MCP tools and Claude Code connection); risk row fixed: the dashboard is task 3.4, not 2.9. | User asked for more detail on why 2.7–2.9 exist and what each contains. |
+| 2026-12-10 | Claude Code launcher `scripts/claude_mcp.sh` and guide `docs/claude-code-mcp.md` added (PR #25). | User asked how to call the MCP server from Claude Code. |
+| 2026-12-14 | Workspace access temporarily off. 3.1 (eval set, 39 questions) and 3.4 (dashboard) finished locally and committed, not pushed. Phase 4 documents started before Phase 3 closed. | User decision: keep making progress on work that does not need the workspace, and return to Phase 3 when access is back. |
+| 2026-12-14 | Removed `helloworld/` (an unrelated tic-tac-toe page) from the repo. | User decision: not part of this project. |
+| 2026-12-14 | 4.1 README written and dry-run. 4.2–4.5 reviewed against the build and finalised: PRD and SAD v1.0, ADR-0001 accepted, new ADR-0005 (own MCP server) and ADR-0006 (configuration generated as code). Task 3.6 found mostly done by the per-task deploy checks. | User asked for a review of 4.2–4.5 and accepted the recommended changes. |
+| 2026-12-14 | Kickoff deck (4.6) not drafted in week 2 as planned; moved after the documents, so it is built from the final PRD and SAD. | The build took priority in week 2. |

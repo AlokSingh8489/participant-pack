@@ -1,2 +1,8 @@
 .DS_Store
 .~lock.*#
+
+# Local Python environments and caches (README "Develop")
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

@@ -19,7 +19,7 @@ The first goal is one question answered end to end through CI/CD, deployed with 
 | Read the brief and source documents | Notes on rules in docs 02, 03 and 04 | ✅ |
 | Requirements | [PRD.md](PRD.md) | ✅ draft |
 | Tech stack and architecture | [SAD.md](SAD.md) | ✅ draft |
-| Key decision: cross-source questions | [ADR-0001](adr/0001-cross-source-questions.md) | ✅ proposed |
+| Key decision: cross-source questions | [ADR-0001](adr/0001-cross-source-questions.md) | ✅ proposed; accepted 2026-12-14 (task 4.5) |
 | Ground-truth answers for the 12 example questions | Moved to task 2.0 | ➡️ |
 | Resolve open questions (employee ID, Claude endpoint, Genie API, CI credentials) | PRD section 9 closed | ⏳ |
 
@@ -145,7 +145,7 @@ Each item below is something that must exist at submission. Some are started ear
 | 4.2 | PRD | Users, their questions, scope, out of scope, success measures | `docs/PRD.md` | ✅ draft, finalise |
 | 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ draft, finalise |
 | 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ live, finalise |
-| 4.5 | ADRs (at least 1) | A decision with real options weighed | `docs/adr/` | ✅ ADR-0001 proposed, accept |
+| 4.5 | ADRs (at least 1) | A decision with real options weighed | `docs/adr/` | ✅ 2026-12-14: ADR-0001 accepted with an Outcome section (evidence from CI); outcomes added to ADR-0003 and ADR-0004 (margins conflict, metric view as a Python task, gain still to measure); new [ADR-0005](adr/0005-own-mcp-server-for-claude-code.md) (own MCP server, not the managed ones) and [ADR-0006](adr/0006-configuration-generated-as-code.md) (configuration generated from committed sources). Local only |
 | 4.6 | Kickoff deck (.pptx) | 8–12 slides for Larkmoor leadership: problem, proposed product, architecture, plan, risks. Made with AI. **Drafted in week 2** from the PRD and SAD, finalised in week 4. | `docs/kickoff-deck.pptx` | ⏳ |
 
 **Submission items** (brief §11)

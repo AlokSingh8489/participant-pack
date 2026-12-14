@@ -19,7 +19,7 @@ The brief (sections 5, 7, 8 and 11) specifies a GitLab project `larkmoor-assista
 |---|---|
 | Tests run on every push | Workflow `ci.yml` runs on every push and pull request: lint, unit tests, `bundle validate` |
 | Deploy only from `main`, never by hand | The `deploy` job runs only on pushes to `main`. Changes reach `main` through pull requests. |
-| No secrets in Git | `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` are GitHub Actions repository secrets |
+| No secrets in Git | `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` are GitHub Actions repository secrets. A fourth, `DATABRICKS_DEVELOPER_USER`, holds the developer's workspace user name, so it is not written in the repo either (added in PR #4 for the developer's own grants) |
 | Declarative Automation Bundles, 1 target | Unchanged: `databricks bundle validate`, then `databricks bundle deploy -t workshop` |
 
 ## Consequences
@@ -27,3 +27,7 @@ The brief (sections 5, 7, 8 and 11) specifies a GitLab project `larkmoor-assista
 - Repo layout: the bundle root is `larkmoor-lab/`, so `bundle deploy` syncs only project files, not the credentials PDF or other pack files at the repo root. The workflow lives at `.github/workflows/ci.yml` (GitHub requires this path). `data/` stays at the repo root and CI uploads it (ADR-0002).
 - Pushing workflow files needs the `workflow` scope on the `gh` token.
 - If GitLab becomes required later, the bundle and tests move unchanged; only the CI file needs rewriting as `.gitlab-ci.yml`.
+
+## Status at 2026-12-14
+- Every deploy since PR #1 has run through `ci.yml` on `main`; nothing has been deployed by hand.
+- **Still open:** the organisers have not yet confirmed that GitHub is accepted, and reviewers are not yet collaborators on the repo (project plan task 4.7). Both are needed before submission.

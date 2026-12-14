@@ -307,7 +307,7 @@ python3 scripts/methodology_log.py decision "..." "(a) ... (b) ..." "why" "(a)" 
 | [PRD](larkmoor-lab/docs/PRD.md) | Users, questions, scope and success measures |
 | [SAD](larkmoor-lab/docs/SAD.md) | Architecture, data flow, security, cost, production on AWS, Azure or GCP |
 | [Project plan](larkmoor-lab/docs/project-plan.md) | Tasks, status, milestones, risks, changes |
-| [ADRs](larkmoor-lab/docs/adr/) | 0001 cross-source questions, 0002 source data delivery, 0003 GitHub instead of GitLab, 0004 ontology layer |
+| [ADRs](larkmoor-lab/docs/adr/) | 0001 cross-source questions, 0002 source data delivery, 0003 GitHub instead of GitLab, 0004 ontology layer, 0005 our own MCP server, 0006 configuration generated as code |
 | [Gold tables](larkmoor-lab/docs/gold-tables.md) | Every gold table: grain, columns, logic, checks |
 | [Claude Code and MCP](larkmoor-lab/docs/claude-code-mcp.md) | Calling the tools from Claude Code |
 | [Methodology workbook](larkmoor-lab/docs/Methodology-Workbook.xlsx) | Time log, tool usage, decision log |

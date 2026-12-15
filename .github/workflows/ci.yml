@@ -54,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: databricks/setup-cli@main
+      # 2026-12-15: CI principal replaced; bind objects the old one created instead of recreating them (no-op once bound).
+      - run: python3 scripts/adopt_existing_resources.py
       - run: databricks bundle deploy -t workshop
       # Task 1.5 / ADR-0002: copy data/ into the raw volume and verify names + sizes.
       - run: python3 scripts/upload_source_data.py --data-dir ../data --target /Volumes/ai_workshop/as1063/raw

@@ -43,3 +43,10 @@ The chatbot answers from two tools: AI Search over the documents and Genie over 
   - every rule pointer names a document and page that exist in `docs_chunks`
   - the metric view's net revenue total equals `gold_sales_enriched`
 - The evaluation set gains alias and paraphrase questions. The chatbot is scored **with and without** the ontology (task 3.2) to measure the gain. If the gain is negligible, it is reported honestly.
+
+## Outcome (2026-12-14)
+- **Built in the planned stages:** ontology tables (task 2.2c stage 1, checks O1–O7), the metric view (stage 2), chunk entity tags (task 2.4), synonyms and instructions in the Genie space (task 2.6), and the compact ontology in the chatbot prompt (task 2.8). Still exactly 2 chatbot tools.
+- **Metric view:** the workspace accepted it, so the fallback was not needed. The deploy service principal had no Databricks SQL access at the time, so `metric_view_job` runs the DDL as a serverless Python task (`spark.sql`) instead of a SQL-warehouse task. Its net revenue (74,249,713.67) equals gold on every deploy.
+- **Generated, not hand-written:** the metric view SQL, the Genie space and the chatbot prompt are generated from `ontology/larkmoor.yaml`, and tests fail if a generated file is out of date ([ADR-0006](0006-configuration-generated-as-code.md)).
+- **Found while building the evaluation set (task 3.1):** the out-of-scope list includes margins, but doc 05 states the Q3 gross margin. The rule becomes "decline margins unless a document states them"; the prompt wording is fixed in task 3.3, and question ED8 checks it.
+- **Not yet measured:** the accuracy gain. The with and without ontology scores are task 3.2, which waits for workspace access. If the gain is negligible, it is reported here honestly.

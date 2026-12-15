@@ -143,7 +143,7 @@ Each item below is something that must exist at submission. Some are started ear
 |---|---|---|---|---|
 | 4.1 | README | How to set up, deploy and use the product, for an engineer who has never seen it. Tested with a dry run. | `README.md` | 🔄 2026-12-14: `README.md` written (what it is, how it works, layout, set up incl. secrets and deploying under another ID, deploy steps, use, develop, generated files, troubleshooting, documents). Dry run from a fresh clone with Python 3.11: install, ruff, 165 tests and all generator checks pass; it found that `.venv/` and caches were not ignored (fixed). Workspace steps (sign-in, using the apps) not dry-run while access is off |
 | 4.2 | PRD | Users, their questions, scope, out of scope, success measures | `docs/PRD.md` | ✅ draft, finalise |
-| 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ draft, finalise |
+| 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ 2026-12-14: v1.0, describes the system as built. Stack, diagram (ontology, metric view, Genie as a surface), layout and security rewritten from the code; cost per component; section 7 adds data refresh (N1), document refresh (N2), MCP access (N3) and a workshop-vs-production table; new section 8, known limitations. Local only |
 | 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ live, finalise |
 | 4.5 | ADRs (at least 1) | A decision with real options weighed | `docs/adr/` | ✅ 2026-12-14: ADR-0001 accepted with an Outcome section (evidence from CI); outcomes added to ADR-0003 and ADR-0004 (margins conflict, metric view as a Python task, gain still to measure); new [ADR-0005](adr/0005-own-mcp-server-for-claude-code.md) (own MCP server, not the managed ones) and [ADR-0006](adr/0006-configuration-generated-as-code.md) (configuration generated from committed sources). Local only |
 | 4.6 | Kickoff deck (.pptx) | 8–12 slides for Larkmoor leadership: problem, proposed product, architecture, plan, risks. Made with AI. **Drafted in week 2** from the PRD and SAD, finalised in week 4. | `docs/kickoff-deck.pptx` | ⏳ |
@@ -162,7 +162,7 @@ Each item below is something that must exist at submission. Some are started ear
 **M4: Submitted.** Everything stays deployed until results are announced (brief §7).
 
 ## Notes for finalising the SAD (task 4.3)
-Points decided during the build that the SAD's production-scale section (section 7) must cover:
+Points decided during the build that the SAD's production-scale section (section 7) must cover. **Done 2026-12-14:** N1–N3 are now SAD sections 7.1–7.3; this table is kept as the record.
 
 | # | Topic | Workshop (now) | Production on AWS, Azure or GCP | Why it differs |
 |---|---|---|---|---|

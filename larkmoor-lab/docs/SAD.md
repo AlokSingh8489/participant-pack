@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Status | Draft v0.1 |
-| Related | [PRD](PRD.md), [Project plan](project-plan.md), [ADR-0001](adr/0001-cross-source-questions.md), [ADR-0002](adr/0002-source-data-delivery.md), [ADR-0003](adr/0003-github-instead-of-gitlab.md), [ADR-0004](adr/0004-ontology-layer.md) |
+| Status | v1.0, 2026-12-14: describes the system as built. Phases 1–2 are deployed; the dashboard (task 3.4) is built but not yet deployed, because workspace access is temporarily off |
+| Related | [PRD](PRD.md), [Project plan](project-plan.md), [README](../../README.md), ADRs [0001](adr/0001-cross-source-questions.md) cross-source questions, [0002](adr/0002-source-data-delivery.md) source data, [0003](adr/0003-github-instead-of-gitlab.md) GitHub, [0004](adr/0004-ontology-layer.md) ontology, [0005](adr/0005-own-mcp-server-for-claude-code.md) MCP server, [0006](adr/0006-configuration-generated-as-code.md) generated configuration |
 
 ## 1. Context
 
-The product has 3 user-facing surfaces: a chatbot, an MCP server and a dashboard. All 3 sit on one Databricks data foundation, and one GitHub Actions pipeline deploys everything (the brief says GitLab; see [ADR-0003](adr/0003-github-instead-of-gitlab.md)). The workshop fixes most of the stack (brief, section 5), so the real design choices are in data modelling, chunking, the agent's prompt and tool contract, and testing.
+The product has 4 user-facing surfaces: a chatbot, an MCP server, a Genie space and a dashboard. All 4 sit on one Databricks data foundation, and one GitHub Actions pipeline deploys everything (the brief says GitLab; see [ADR-0003](adr/0003-github-instead-of-gitlab.md)). The workshop fixes most of the stack (brief, section 5), so the real design choices are in data modelling, chunking, the agent's prompt and tool contract, and testing.
 
 ## 2. Tech stack
 
@@ -17,19 +17,19 @@ The product has 3 user-facing surfaces: a chatbot, an MCP server and a dashboard
 | Source data delivery | `data/` committed to Git → CI uploads it with `databricks fs cp` to `/Volumes/ai_workshop/as1063/raw/{tables,pdfs}` → data contract check (file count, row counts) | Reproducible, with no manual upload. The path is the bundle variable `source_volume_path`. |
 | Ingestion and transforms | **Lakeflow Declarative Pipeline** (serverless, SQL) | Mandated. Bronze = raw CSV via `read_files`, gold = materialized views. No silver layer is needed because the data is clean. |
 | Document parsing | `ai_parse_document` (SQL AI function) | Mandated. Handles the scanned PDF (08) through its built-in OCR. |
-| Chunking | SQL plus a small Python UDF, page-aware, about 500–800 tokens with overlap | Each chunk keeps `doc_id`, `doc_title` and `page` for citations. |
-| Vector search | **Databricks AI Search**, Delta Sync index on the chunk table, `databricks-gte-large-en` (or `databricks-bge-large-en`) embeddings, hybrid search | Mandated. Hybrid search helps with exact terms like SKUs and "Class I". |
-| Structured Q&A | **Genie Agent** (Genie space) over the gold tables | Mandated. Table and column comments, plus example SQL for the tricky definitions. |
-| LLM | Databricks-hosted Claude (`databricks-claude-sonnet-*`, confirmed in week 1) | Mandated: hosted Claude. Sonnet balances latency and tool-use quality. |
-| Agent framework | Databricks **agent app template**: MLflow `ResponsesAgent`, MLflow agent server, `databricks-openai` / `databricks-langchain` tools (`VectorSearchRetrieverTool`, Genie) | Mandated. Serves `POST /responses` plus a chat UI. |
-| Chat app | Databricks App `chat-<id>` | Runs as the app's service principal (per the brief). |
-| MCP server | Databricks App `mcp-<id>`, Python `mcp` SDK (FastMCP, streamable HTTP) | Tools: `search_documents`, `query_sales` (Genie) and optionally `run_sql` (read-only, whitelisted gold tables). |
-| Dashboard | AI/BI (Lakeview) dashboard on the SQL warehouse | Mandated. Versioned as `.lvdash.json` in the bundle. |
-| IaC / deploy | **Declarative Automation Bundles** (`databricks.yml`), 1 target | Mandated. Declares the pipeline, jobs, apps, dashboard and permissions. |
-| CI/CD | GitHub Actions (`.github/workflows/ci.yml`): `lint → test → validate → deploy (main only): bundle deploy → upload data → contract check → bundle run pipeline + doc ingest → smoke` | Mandated. Authenticates with OAuth M2M through masked CI variables. |
-| Tests | `pytest` (unit tests with mocked clients), `sqlfluff` / `ruff`, post-deploy smoke tests against `/responses` | Gate on every push. |
-| Evaluation (optional) | MLflow GenAI evaluate plus tracing | Eval set of about 30 questions with expected answers. |
-| Language / tooling | Python 3.11, `uv`, Databricks CLI ≥ 0.250 | |
+| Chunking | Serverless Python job `docs_chunks_job`: page-aware, at most about 600 tokens, tables kept whole, about 80 tokens of overlap when a page splits; ontology entity tags | Each chunk keeps `doc_id`, `doc_title` and `page` for citations (section 3.2). |
+| Vector search | **Databricks AI Search**: endpoint `vs-as1063`, TRIGGERED Delta Sync index on `docs_chunks`, `databricks-gte-large-en` embeddings, hybrid queries | Mandated. Hybrid search helps with exact terms like SKUs and "Class I". |
+| Structured Q&A | **Genie Agent** (Genie space) over the gold tables and the metric view, on the SQL warehouse `7bbe2fca8b4e88bd` | Mandated. Table and column comments, ontology synonyms and example SQL; generated from committed files ([ADR-0006](adr/0006-configuration-generated-as-code.md)). |
+| LLM | Databricks-hosted Claude, `databricks-claude-sonnet-5-5` | Mandated: hosted Claude. Sonnet balances latency and tool-use quality; the endpoint is an app resource, so Opus can be tried without code changes. |
+| Agent framework | Databricks **agent app template** `agent-openai-agents-sdk`: OpenAI Agents SDK on `AsyncDatabricksOpenAI`, MLflow `ResponsesAgent` behind the MLflow `AgentServer`; 2 function tools over our `larkmoor_tools` package | Mandated. Serves `POST /responses` plus a chat UI; MLflow tracing on. |
+| Chat app | Databricks App `chat-as1063` | Runs as the app's service principal (per the brief). |
+| MCP server | Databricks App `mcp-as1063`, FastMCP from the `mcp-server-hello-world` template, stateless streamable HTTP | Exactly 2 tools, `search_documents` and `query_sales`, over the same package ([ADR-0005](adr/0005-own-mcp-server-for-claude-code.md)). |
+| Dashboard | AI/BI (Lakeview) dashboard on the SQL warehouse | Mandated. `.lvdash.json` generated by a script and deployed by the bundle ([ADR-0006](adr/0006-configuration-generated-as-code.md)). |
+| IaC / deploy | **Declarative Automation Bundles** (`databricks.yml`), 1 target `workshop` | Mandated. Declares the schema, volume, pipeline, jobs, AI Search endpoint and index, Genie space, apps, dashboard and permissions. |
+| CI/CD | GitHub Actions (`.github/workflows/ci.yml`): `test` (ruff, pytest) → `validate` → `deploy` (main only): bundle deploy → upload data and contract check → pipeline → metric view job → chunks job → index sync → retrieval check → Genie check → chat app + check → MCP app + check → dashboard check | The brief says GitLab ([ADR-0003](adr/0003-github-instead-of-gitlab.md)). OAuth M2M service principal; credentials are repository secrets. Every deploy ends with live checks against the ground truth, which is the smoke test. |
+| Tests | `ruff` and `pytest`: 165 offline tests (mocked clients, generated files up to date, eval set recomputed in SQL), plus the post-deploy checks above | Gate on every push. |
+| Evaluation | MLflow GenAI evaluate plus tracing (task 3.2, pending) | 39 questions with independently computed answers, `tests/eval/eval_set.json` (task 3.1). |
+| Language / tooling | Python 3.11; `uv` in the apps; Databricks CLI (1.30 when checked) | |
 
 Genie, AI Search and the apps are Databricks-native, so there is nothing to host outside the workspace.
 
@@ -42,26 +42,33 @@ flowchart LR
     PDF[10 PDFs]
   end
 
+  ONT[ontology/larkmoor.yaml]
+
   subgraph UC["Unity Catalog · ai_workshop.as1063"]
     direction TB
     RAW[(volume raw/<br/>tables · pdfs)]
     B[bronze_* tables]
-    G[gold_* views<br/>sales_enriched · revenue_by_period<br/>promotions_enriched · distributor_quarterly_volume]
+    G[gold_* views<br/>sales_enriched · revenue_by_period<br/>promotions_enriched · distributor_quarterly_volume · products]
+    O[ont_* tables]
+    MV[mv_sales_metrics<br/>metric view]
     P[docs_parsed]
-    C[docs_chunks<br/>doc_id · title · page · text]
+    C[docs_chunks<br/>doc_id · title · page · text · entity tags]
   end
 
   CSV -->|CI upload| RAW
   PDF -->|CI upload| RAW
   RAW -->|Lakeflow pipeline| B --> G
-  RAW -->|ai_parse_document job| P --> C
+  ONT -->|pipeline| O
+  G -->|metric_view_job| MV
+  RAW -->|pipeline: ai_parse_document| P -->|docs_chunks_job| C
+  O -.tags.-> C
   C -->|Delta Sync| VS[(AI Search index)]
-  G --> GN[Genie Agent]
+  G & MV --> GN[Genie space]
   G --> DB[AI/BI dashboard]
 
-  subgraph APPS[Databricks Apps · service principal]
-    CHAT["chat-&lt;id&gt;<br/>ResponsesAgent + Claude"]
-    MCP["mcp-&lt;id&gt;<br/>MCP server"]
+  subgraph APPS[Databricks Apps · each its own service principal]
+    CHAT["chat-as1063<br/>ResponsesAgent + Claude"]
+    MCP["mcp-as1063<br/>MCP server"]
   end
   VS --> CHAT
   GN --> CHAT
@@ -69,8 +76,9 @@ flowchart LR
   GN --> MCP
 
   U1[Commercial user / reviewer] -->|chat UI · POST /responses| CHAT
-  U2[Analyst in Claude Code] -->|MCP over HTTPS + OAuth| MCP
+  U2[Analyst in Claude Code] -->|MCP over HTTPS + OAuth token| MCP
   U3[Leadership] --> DB
+  U4[Analyst] --> GN
 
   GL[GitHub Actions] -->|bundle validate / deploy| UC
   GL --> APPS
@@ -163,7 +171,6 @@ flowchart LR
 1. `ai_parse_document(content, map('version', '2.0'))` over `STREAM read_files('/Volumes/ai_workshop/as1063/raw/pdfs', format => 'binaryFile')` → **streaming table** `docs_parsed` (1 row per document: the parser output as VARIANT with elements, types, page ids and HTML tables, plus page, element and character counts; the PDF bytes are not stored). Streaming means each PDF is parsed once: CI's re-upload of unchanged files is ignored by Auto Loader. A PDF whose content changes under the same name needs a full refresh of `docs_parsed`. `dq_docs_checks` (P1–P5) compares with `ont_documents`: all 10 parsed once, page counts equal the PDFs, doc_ids match, and the scanned doc 08 has OCR text.
 2. **Chunking (task 2.4)** runs in the serverless job `docs_chunks_job` (`src/docs/build_chunks.py`, logic in `src/docs/chunking.py`), after the pipeline. Page headers, footers and numbers are dropped. Elements are packed in reading order into chunks of at most about 2,400 characters (about 600 tokens) that **never cross a page**. Tables stay whole, as `cell | cell` rows. A page is split only between elements; then the next chunk repeats about 320 characters (about 80 tokens) of the previous text, and every chunk carries its last section heading. Each chunk's text starts with `<title> (<doc_id>), page <n>` for embedding and citation. With this library every page fits in one chunk: 19 chunks, the largest about 1,700 characters. **Tagging:** chunk text is matched on whole words against `ont_synonyms` (metrics and relative time words left out), giving `entity_ids` (`Type:id`), `skus` and `categories` (named, or of a named product). **Why a job, not the pipeline:** the index needs a Delta change data feed, which pipeline materialized views only expose with extra metadata, and tags must follow ontology changes, which a streaming table would not pick up. The job `MERGE`s into the plain Delta table `docs_chunks` (Change Data Feed on), touching only chunks whose text or tags changed, so the index re-embeds only those. It then writes `dq_chunks_checks` (C1–C7) and fails on any failure.
 3. **AI Search index (task 2.5)** `ai_workshop.as1063.docs_chunks_index`, a bundle resource on endpoint `vs-as1063`: a Delta Sync index on `docs_chunks.text`, embedded with `databricks-gte-large-en`, **TRIGGERED** (it changes only when CI syncs it, so there is no cost between deploys). It returns `chunk_id`, `doc_id`, `doc_title`, `page`, `section`, `text`, `has_table` and `entity_ids_text`; `doc_id` and `entity_ids_text` can be used as filters, e.g. to limit a search to doc 07. The developer has `SELECT` through bundle `grants`. In CI, after `docs_chunks_job`, `scripts/sync_search_index.py` waits until the index is online, syncs it and waits for the sync, and then `scripts/check_retrieval.py` asks the ground-truth document questions (D1–D4) and fails unless the cited document page is in the top 3. Ambiguous question terms ("peanut butter") are not used for chunk tags (fixed after 2.4).
-4. Check: every document has at least 1 chunk, and document 08 produces non-empty text (an OCR sanity test).
 
 ### 3.2a Structured Q&A: Genie space (task 2.6)
 - **Resource:** bundle `genie_spaces.larkmoor_sales` (`resources/genie.yml`), title "Larkmoor sales (as1063)", on warehouse `7bbe2fca8b4e88bd`; the developer gets CAN_MANAGE. Its definition is the committed file `src/genie/larkmoor.geniespace.json` (serialized_space, format version 2), **generated** by `scripts/build_genie_space.py`, so nothing is configured by hand in the UI.
@@ -175,10 +182,10 @@ flowchart LR
 - **Dependency:** the deploy service principal needs the "Databricks SQL access" entitlement and CAN USE on the warehouse to create and query the space (granted by an admin on 2026-12-10). The space runs on the Serverless Starter Warehouse `7bbe2fca8b4e88bd`; Genie cannot use serverless jobs compute.
 - **Deployed:** space `01f1f258300f154086788c91a56e5fe9`; CI run 47862168997 matched all 9 questions as the service principal.
 
-### 3.3 Chatbot agent (`chat-<id>`)
+### 3.3 Chatbot agent (`chat-as1063`)
 - **Tools**
-  - `search_documents(query)`: returns the top-k chunks with title and page.
-  - `ask_genie(question)`: returns Genie's answer, its SQL and the table names used.
+  - `search_documents(query, doc_id=None)`: returns the top 5 chunks with title, page and a ready citation.
+  - `ask_genie(question)`: returns Genie's answer, its SQL, the rows (first 50) and the table names used.
 - **System prompt contract**
   1. Classify the question: documents, tables, or both.
   2. For "both" questions, first retrieve the rule or threshold from the documents, then ask Genie a question with the thresholds written in explicitly ("promotions starting in Q2 FY2026 where category = Snacks and discount_pct > 25 …").
@@ -194,10 +201,10 @@ flowchart LR
   - **Check:** CI runs `bundle run chat_app`, then `scripts/check_chat.py` asks the 12 example questions and X1 through `/responses`. Each answer must contain the expected facts (numbers within a cent), cite the expected document, and decline X1.
   - **Local result (2026-12-10, my login):** 13/13. Document questions took 3–5 s, table questions 17–26 s (Genie dominates; T2–T4 are just over the 20 s target), "both" questions 27–33 s (within 45 s). Every "both" question searched the documents first, then asked Genie with the limits written in.
 
-### 3.4 MCP server (`mcp-<id>`)
+### 3.4 MCP server (`mcp-as1063`)
 - `search_documents(query, k=5)`: AI Search, same index as the chatbot
 - `query_sales(question)`: Genie conversation API
-- Optional `run_sql(sql)`: read-only, limited to `gold_*`, with a row cap (not built; left for later)
+- No `run_sql` tool: see [ADR-0005](adr/0005-own-mcp-server-for-claude-code.md) for why only the two high-level tools are exposed
 - **Built (task 2.9):**
   - **Code:** `src/mcp_app/`, from the Databricks `mcp-server-hello-world` template (FastMCP on FastAPI, streamable HTTP at `/mcp`, stateless, the template's security headers and Origin check). `server/tools.py` replaces the example tools with `search_documents(query, k=5, doc_id=None)` and `query_sales(question, conversation_id=None)`. Both return the 2.7 package's `to_dict()`: passages with a `citation`, or Genie's answer with its SQL, tables, rows (first 50) and a `conversation_id` for follow-ups. Errors come back as `ok: false` and `error`. The docstrings tell the client when to use each tool.
   - **Identity:** the app's own service principal, with the chatbot's data access except the Claude endpoint, since the MCP server calls no LLM. The app's resources grant CAN RUN on the Genie space, CAN USE on the warehouse and SELECT on the index. The schema grant gives it SELECT on the gold tables. The principal is also listed in the Genie and index permissions so redeploys keep it.
@@ -231,61 +238,101 @@ Filters: region, category, quarter.
   - **Filters (global, all pages):** region, category and quarter, applied to both datasets. For promotions, the quarter is the start quarter (doc 02 §4).
   - **Deploy:** `resources/dashboard.yml` deploys and publishes it on the SQL warehouse. Viewers use their own access (`embed_credentials: false`); reviewer access is task 3.5. After the deploy, `scripts/check_dashboard.py` confirms it is published and that each dataset's totals (net revenue, units, discounts, promo net revenue, 134 promotions) equal the CSV totals to the cent.
 
-## 4. Repository layout (planned)
+## 4. Repository layout
+
+The full annotated tree is in the [README](../../README.md#repository-layout). In short:
 
 ```
-participant-pack/                 # GitHub repo (ADR-0003)
-├── data/                         # source CSVs + PDFs, uploaded by CI (ADR-0002)
-├── .github/workflows/ci.yml
-└── larkmoor-lab/                 # bundle root
-├── databricks.yml                # bundle, 1 target
-├── resources/                    # pipeline, jobs, search index, genie space, apps, dashboard
-├── ontology/larkmoor.yaml       # ADR-0004 single source of vocabulary
-├── src/
-│   ├── pipeline/                 # Lakeflow SQL (bronze, gold, ontology tables)
-│   ├── semantic/                 # metric view DDL, run by a bundle job
-│   ├── docs_ingest/              # parse + chunk + index job
-│   ├── larkmoor_tools/           # shared retrieval + Genie clients
-│   ├── chat_app/                 # agent template app
-│   └── mcp_app/                  # MCP server app
-├── src/dashboard/larkmoor_sales.lvdash.json  # generated by scripts/build_dashboard.py
-├── tests/                        # unit + smoke + eval set
-├── docs/                         # PRD, SAD, plan, ADRs, deck
-└── pyproject.toml
+participant-pack/                  # GitHub repo (ADR-0003)
+├── README.md
+├── data/                          # 5 CSVs + 10 PDFs, uploaded by CI (ADR-0002)
+├── .github/workflows/ci.yml       # test → validate → deploy and live checks
+├── .mcp.json                      # Claude Code → mcp-as1063 (token from the environment)
+└── larkmoor-lab/                  # bundle root
+    ├── databricks.yml             # bundle, 1 target
+    ├── resources/                 # schema, pipeline, jobs, search, Genie, apps, dashboard (YAML)
+    ├── ontology/larkmoor.yaml     # the vocabulary (ADR-0004)
+    ├── src/
+    │   ├── pipeline/              # Lakeflow SQL and Python: bronze, gold, ontology, docs_parsed
+    │   ├── metric_view/           # generated metric view DDL and its job
+    │   ├── docs/                  # chunking job
+    │   ├── genie/                 # Genie space source and generated definition
+    │   ├── larkmoor_tools/        # shared search and Genie package
+    │   ├── chat_app/              # chatbot app (with a copy of larkmoor_tools)
+    │   ├── mcp_app/               # MCP server app (with a copy of larkmoor_tools)
+    │   └── dashboard/             # generated .lvdash.json
+    ├── scripts/                   # generators (ADR-0006), CI upload and checks, workbook logger
+    ├── tests/                     # offline tests; tests/eval: ground truth and eval set
+    └── docs/                      # PRD, SAD, plan, ADRs, gold tables, guides, workbook
 ```
 
 ## 5. Security
-- **Identity**: each app runs as its own service principal, with SELECT on my schema, CAN QUERY on the vector index and the serving endpoints, and CAN RUN on the Genie space. This is the app's own authorization, as the brief requires.
-- **CI**: an OAuth M2M service principal from CloudOps. `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` are GitHub Actions repository secrets. Runtime secrets live in a Databricks secret scope. No tokens in Git, enforced by a `gitleaks` CI job.
-- **Data access**: the MCP `run_sql` tool is read-only and limited to an allow-list of tables. The source volume is read-only.
-- **Access grants**: `ai-native-reviewers` gets CAN USE on both apps and access to Genie and the dashboard, declared in the bundle so the grants are reproducible.
+
+| Area | How it is done | Where |
+|---|---|---|
+| **App identity** | Each app runs as its own service principal, as the brief requires; no user token is passed through. The schema grant gives each app `USE SCHEMA` and `SELECT` (gold tables and metric view, which Genie queries as the app). App resources add CAN RUN on the Genie space, CAN USE on the warehouse and SELECT on the index; the chatbot also gets CAN QUERY on the Claude endpoint and CAN EDIT on its trace experiment. The MCP server gets no LLM access | `resources/storage.yml`, `chat_app.yml`, `mcp_app.yml`, `genie.yml`, `search.yml` |
+| **Least privilege** | The apps only read: no write grant anywhere, no grant on the `raw` volume. Writes happen only in CI, as the deploy service principal, and only in `ai_workshop.as1063` | bundle grants |
+| **Deploy identity** | OAuth M2M service principal from CloudOps. Four GitHub Actions repository secrets: host, client id, client secret, and the developer's user name (so it is not in Git either). Deploy runs only on `main`, after tests and validate | `.github/workflows/ci.yml`, [ADR-0003](adr/0003-github-instead-of-gitlab.md) |
+| **No secrets in Git** | No tokens, keys or personal details in the repo. Claude Code's MCP token comes from `databricks auth token` into the environment variable `DATABRICKS_MCP_TOKEN`, which `.mcp.json` reads; it is short-lived. Files are added by explicit path and checked before each commit. There is no automated secret scanner yet (a production item, section 7) | `.mcp.json`, `scripts/claude_mcp.sh` |
+| **Callers** | Both apps sit behind workspace OAuth: a call without a token is redirected to sign-in. The MCP server keeps the template's Origin check (a browser request from a foreign Origin gets 403) and security headers. Dashboard viewers use their own data access (`embed_credentials: false`) | `src/mcp_app/server/` |
+| **Prompt and tool safety** | Two read-only tools only. Genie runs SQL as the app, which can only `SELECT`. The prompt tells the model to answer only from tool evidence and to decline out-of-scope questions | `system_prompt.md` |
+| **Reviewer access** | `ai-native-reviewers` gets CAN USE on both apps and access to the Genie space and dashboard, declared in the bundle (task 3.5, pending) | `resources/` |
 
 ## 6. Cost (workshop scale)
-Everything is serverless and scales to zero, except the apps and the vector search endpoint.
+Compute is serverless and billed only while it runs, except the two apps and the AI Search endpoint, which stay up until results are announced.
 
 | Item | Driver | Estimate |
 |---|---|---|
-| Lakeflow pipeline | A few minutes per run, about 166k rows | Negligible |
-| `ai_parse_document` | 10 PDFs, about 20–30 pages, one run | Negligible |
-| AI Search endpoint | 1 standard endpoint, small index | Largest fixed cost. Share or delete it after results are announced. |
-| Apps (×2) | Small instances, always on until results | Moderate |
-| Claude via Foundation Model API | Pay per token. About 5–10k tokens per multi-tool question | Low at review volume |
+| Lakeflow pipeline | Runs only when CI deploys (about 1 minute of serverless compute per merge) | Negligible |
+| `ai_parse_document` | 10 PDFs, 19 pages, parsed once each (streaming table; unchanged files are skipped) | Negligible |
+| Jobs (metric view, chunks) | Serverless Python, under a minute each per deploy | Negligible |
+| AI Search endpoint | 1 standard endpoint, 19-row TRIGGERED index (re-embeds only changed chunks) | Largest fixed cost. Delete it after results are announced. |
+| Apps (×2) | Always on, billed while running | Moderate; stop them after results |
+| SQL warehouse | Genie and the dashboard use the shared Serverless Starter Warehouse, billed only while it runs | Low |
+| Claude (Foundation Model API) | Pay per token, about 5–10k tokens per cross-source question; none for the MCP server | Low at review volume |
+| CI | GitHub-hosted runners, about 16–17 minutes per deploy | Billed per runner minute; small at one deploy per merge |
 
-## 7. Production scale on the 3 major clouds
-The design maps 1:1 onto Databricks on AWS, Azure or GCP. Only the edges change:
+## 7. Production scale on AWS, Azure or GCP
+The design maps 1:1 onto Databricks on any of the three clouds (the workshop runs on Azure). Unity Catalog, Lakeflow, AI Search, Genie, Apps and bundles are the same; only the edges change:
 
 | Concern | AWS | Azure | GCP |
 |---|---|---|---|
-| Raw landing | S3 + UC external location | ADLS Gen2 | GCS |
-| Identity / SSO | IAM Identity Center → SCIM | Entra ID | Cloud Identity |
-| Secrets | Secrets Manager-backed scope | Key Vault-backed scope | Secret Manager |
-| Networking | PrivateLink | Private Link / VNet injection | Private Service Connect |
-| CI runners | GitHub Actions self-hosted runners on EKS (or GitHub-hosted) | AKS | GKE |
+| Raw landing | S3 + UC external location | ADLS Gen2 + UC external location | GCS + UC external location |
+| Identity / SSO | IAM Identity Center → SCIM | Entra ID → SCIM | Cloud Identity → SCIM |
+| Secrets | Databricks secret scope; AWS Secrets Manager through UC service credentials | Azure Key Vault-backed secret scope | Databricks secret scope; Secret Manager through UC service credentials |
+| Networking | PrivateLink, customer-managed VPC | Private Link, VNet injection | Private Service Connect, customer-managed VPC |
+| CI runners | GitHub-hosted, or self-hosted runners in the client's network | same | same |
 
-At production scale I would also add:
-- Dev, test and prod bundle targets
-- Incremental (streaming) ingestion
-- Per-user on-behalf-of auth so answers respect row-level security
-- AI Gateway rate limits and guardrails
-- An eval gate in CI
-- Inference tables for monitoring
+### 7.1 Data refresh (plan note N1)
+**Workshop:** the pipeline is **triggered**, run only by the CI deploy on each merge to `main`. Bronze and gold are **materialized views** recomputed from the CSVs on every run (about a minute). The data is static and versioned in Git, so a timer would rebuild identical tables for nothing.
+
+**Production:** source data arrives continually, from cloud storage or a source system.
+- **Bronze becomes streaming tables** (Auto Loader on the landing location), so each run processes only new files. Late or corrected weeks arrive as new files and are handled by keys in gold (latest version per `store × sku × week`).
+- **Gold stays as materialized views,** which serverless Lakeflow refreshes incrementally where it can.
+- **Trigger:** a bundle job runs the pipeline on a **schedule** (for weekly sales, daily is enough) or on **file arrival** in the landing location. Continuous mode only if someone needs near-real-time numbers, because it is always on and costs accordingly.
+- **Deploys and refreshes separate:** CI deploys code; the schedule refreshes data. The post-deploy checks become data quality expectations that run with every refresh and alert on failure.
+
+### 7.2 Document refresh (plan note N2)
+**Workshop:** `docs_parsed` is already a streaming table, so each PDF is parsed once. A changed PDF with the same name needs a full refresh.
+
+**Production:** documents are revised in place (a new policy version). Turn on `cloudFiles.allowOverwrites` and keep the latest version per file, or version the file names, so a revised policy is re-parsed. `docs_chunks_job` already merges only changed chunks and the index re-embeds only those, so cost follows the number of changes. Old policy versions stay in a history table so an answer can say which version it used.
+
+### 7.3 MCP access (plan note N3)
+The workshop workspace does not have the managed MCP servers enabled, so Claude Code uses our own app ([ADR-0005](adr/0005-own-mcp-server-for-claude-code.md)). In production, the platform team chooses: managed MCP servers (Genie, Vector Search) for raw access by power users, our app for the curated two tools, or both. Each runs with scoped permissions, and tokens come from the client's SSO, never from files.
+
+### 7.4 What else production needs
+| Area | Workshop | Production |
+|---|---|---|
+| Environments | 1 target (`workshop`) | `dev`, `test`, `prod` bundle targets; per-developer dev targets; promotion to prod by a tagged release |
+| User identity | Apps act as their own service principal (the brief requires it) | On-behalf-of-user auth, so answers respect each user's row-level security and column masks |
+| Quality gate | Post-deploy checks against ground truth; eval set scored by hand-run (task 3.2) | The eval set runs in CI on every change to the prompt, Genie space or chunking; a score drop blocks the merge |
+| Monitoring | MLflow traces | Inference tables and Lakehouse Monitoring on answers, latency and cost; user feedback in the chat UI; alerts on failed refreshes |
+| Guardrails and cost | Per-question turn limit (10) | AI Gateway on the Claude endpoint: rate limits, usage tracking, PII and safety guardrails; budget alerts |
+| Secrets | None needed beyond CI credentials | Secret scanning in CI (for example gitleaks), secrets in the cloud's secret store |
+| Resilience | Re-deploy rebuilds everything from Git | Same, plus Delta time travel and backups for gold; the index and Genie space are rebuilt from code |
+
+## 8. Known limitations (2026-12-14)
+- **Latency:** table questions take 17–26 s through Genie, so T2 and T4 are just over the 20 s target; tuning is task 3.3.
+- **Margins:** the ontology lists margins as out of scope, but doc 05 states the Q3 gross margin. The prompt is corrected in task 3.3 (eval question ED8).
+- **MCP callers get no prompt:** the cross-source rules apply in the chatbot, not to a client calling the MCP tools ([ADR-0005](adr/0005-own-mcp-server-for-claude-code.md)).
+- **Not yet deployed or measured:** the dashboard (task 3.4), reviewer access (3.5), and the eval scores with and without the ontology (3.2), all waiting for workspace access.

@@ -17,8 +17,18 @@ PROMPT_FILE = Path(__file__).with_name("system_prompt.md")
 MAX_K = 8
 
 
-def system_prompt() -> str:
-    return PROMPT_FILE.read_text()
+ONTOLOGY_HEADING = "## Larkmoor vocabulary (from the ontology)"
+
+
+def system_prompt(ontology: bool = True) -> str:
+    """The generated prompt. ontology=False drops its ontology section (task 3.2 ablation: score with and without)."""
+    text = PROMPT_FILE.read_text()
+    return text if ontology else text.split(ONTOLOGY_HEADING)[0].rstrip() + "\n"
+
+
+def ontology_enabled(custom_inputs) -> bool:
+    """On unless the request sends custom_inputs {"ontology": false} (used only by scripts/evaluate_chat.py)."""
+    return not (isinstance(custom_inputs, dict) and custom_inputs.get("ontology") is False)
 
 
 @lru_cache(maxsize=1)

@@ -133,7 +133,8 @@ def test_app_service_principal_can_read_gold_and_keeps_its_access_on_redeploy():
 def test_no_secrets_or_ids_in_the_app_source():
     text = "".join(p.read_text() for p in APP.rglob("*") if p.is_file() and p.suffix in {".py", ".yaml", ".toml", ".md"}
                    and ".venv" not in p.parts)
-    assert "01f1f258300f154086788c91a56e5fe9" not in text.replace("<space id>", "")
+    for space_id in ("01f1f258300f154086788c91a56e5fe9", "01f1f8685e551123b4f73eeaf87f2bba"):  # old space (until 2026-12-15) and current
+        assert space_id not in text.replace("<space id>", "")
     assert not re.search(r"dapi[0-9a-f]{16}", text)
     assert (APP / ".gitignore").read_text().count(".env") >= 1
 

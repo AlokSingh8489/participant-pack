@@ -50,6 +50,9 @@ resources:
             experiment_id: ${resources.experiments.chat_traces.id}
             permission: CAN_EDIT
       permissions:
-        # The developer uses the app and reads its logs. Reviewers get CAN_USE in task 3.5.
+        # The developer uses the app and reads its logs.
         - user_name: ${var.developer_user}
           level: CAN_MANAGE
+        # Task 3.5: reviewers use the chatbot.
+        - group_name: ai-native-reviewers
+          level: CAN_USE

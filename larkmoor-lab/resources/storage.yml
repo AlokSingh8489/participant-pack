@@ -17,6 +17,11 @@ resources:
           privileges:
             - USE_SCHEMA
             - SELECT
+        # Task 3.5: reviewers read the tables, because Genie and the dashboard run SQL with the viewer's own access.
+        - principal: ai-native-reviewers
+          privileges:
+            - USE_SCHEMA
+            - SELECT
 
   volumes:
     raw:

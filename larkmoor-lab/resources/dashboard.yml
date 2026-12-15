@@ -11,9 +11,12 @@ resources:
       # The queries name tables without catalog or schema; these set them.
       dataset_catalog: ${var.catalog}
       dataset_schema: ${var.schema}
-      # Viewers run the queries with their own access (they need SELECT on the gold tables). Reviewer access is
-      # task 3.5.
+      # Viewers run the queries with their own access (they need SELECT on the gold tables; reviewers get it from
+      # the schema grant in storage.yml, task 3.5).
       embed_credentials: false
       permissions:
         - user_name: ${var.developer_user}
           level: CAN_MANAGE
+        # Task 3.5: reviewers view, filter and refresh.
+        - group_name: ai-native-reviewers
+          level: CAN_RUN

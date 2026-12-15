@@ -30,6 +30,9 @@ resources:
             securable_type: TABLE
             permission: SELECT
       permissions:
-        # The developer connects Claude Code and reads the logs. Reviewers get CAN_USE in task 3.5.
+        # The developer connects Claude Code and reads the logs.
         - user_name: ${var.developer_user}
           level: CAN_MANAGE
+        # Task 3.5: reviewers connect their own MCP client.
+        - group_name: ai-native-reviewers
+          level: CAN_USE

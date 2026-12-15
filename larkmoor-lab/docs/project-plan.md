@@ -141,7 +141,7 @@ Each item below is something that must exist at submission. Some are started ear
 **Documents** (brief §9)
 | # | Deliverable | What it must contain | Location | Status |
 |---|---|---|---|---|
-| 4.1 | README | How to set up, deploy and use the product, for an engineer who has never seen it. Tested with a dry run. | `README.md` | ⏳ |
+| 4.1 | README | How to set up, deploy and use the product, for an engineer who has never seen it. Tested with a dry run. | `README.md` | 🔄 2026-12-14: `README.md` written (what it is, how it works, layout, set up incl. secrets and deploying under another ID, deploy steps, use, develop, generated files, troubleshooting, documents). Dry run from a fresh clone with Python 3.11: install, ruff, 165 tests and all generator checks pass; it found that `.venv/` and caches were not ignored (fixed). Workspace steps (sign-in, using the apps) not dry-run while access is off |
 | 4.2 | PRD | Users, their questions, scope, out of scope, success measures | `docs/PRD.md` | ✅ draft, finalise |
 | 4.3 | SAD | Components, data flow, security, cost, how it would run at production scale on AWS, Azure or GCP. **Include the pipeline refresh strategy for production (see "Notes for finalising the SAD" below).** | `docs/SAD.md` | ✅ draft, finalise |
 | 4.4 | Project plan | The plan followed, its milestones and what changed | `docs/project-plan.md` | ✅ live, finalise |

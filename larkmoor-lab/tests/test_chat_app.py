@@ -63,8 +63,18 @@ def test_agent_has_exactly_two_tools_and_uses_the_generated_prompt():
     code = (APP / "agent_server" / "agent.py").read_text()
     assert code.count("@function_tool") == 2
     assert "tools=[search_documents, ask_genie]" in code
-    assert "instructions=tools.system_prompt()" in code and "max_turns=MAX_TURNS" in code
+    assert "instructions=tools.system_prompt(ontology)" in code and "max_turns=MAX_TURNS" in code
+    assert code.count("create_agent(ontology)") == 2
     assert tools.system_prompt() == PROMPT
+
+
+def test_ontology_can_be_switched_off_per_request_for_scoring():
+    """Task 3.2: the ablation drops the ontology section only; the rules and tools stay."""
+    off = tools.system_prompt(ontology=False)
+    assert tools.ONTOLOGY_HEADING in PROMPT and tools.ONTOLOGY_HEADING not in off
+    assert PROMPT.startswith(off.rstrip()) and "## Tools" in off and "### Rule map" not in off
+    assert tools.ontology_enabled(None) and tools.ontology_enabled({"session_id": "x"})
+    assert tools.ontology_enabled({"ontology": True}) and not tools.ontology_enabled({"ontology": False})
 
 
 class Fake:

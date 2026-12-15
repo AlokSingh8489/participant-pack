@@ -7,6 +7,7 @@ scripts/build_prompt.py) and a cap on agent turns. The tools run as the app's se
 """
 
 import asyncio
+import contextvars
 import logging
 import os
 from typing import AsyncGenerator, Optional
@@ -33,6 +34,10 @@ print(f"Agent model: {LLM_MODEL}, max turns {MAX_TURNS}", flush=True)
 
 logger = logging.getLogger(__name__)
 
+# Task 3.2: off for one request when it sends custom_inputs {"ontology": false}; then the prompt has no ontology
+# section and search ignores doc_id (the ontology's document filter). Tool calls run in the request's context.
+ONTOLOGY = contextvars.ContextVar("ontology", default=True)
+
 set_default_openai_client(AsyncDatabricksOpenAI())
 set_default_openai_api("chat_completions")
 set_trace_processors([])  # only use mlflow for trace processing
@@ -50,7 +55,7 @@ async def search_documents(query: str, doc_id: Optional[str] = None) -> str:
 
     Returns JSON with passages; cite each as its cite_as value (title, doc id, page).
     """
-    return await asyncio.to_thread(tools.search_documents, query, doc_id)
+    return await asyncio.to_thread(tools.search_documents, query, doc_id if ONTOLOGY.get() else None)
 
 
 @function_tool
@@ -66,10 +71,10 @@ async def ask_genie(question: str) -> str:
     return await asyncio.to_thread(tools.ask_genie, question)
 
 
-def create_agent() -> Agent:
+def create_agent(ontology: bool = True) -> Agent:
     return Agent(
         name="Larkmoor sales assistant",
-        instructions=tools.system_prompt(),
+        instructions=tools.system_prompt(ontology),
         model=LLM_MODEL,
         tools=[search_documents, ask_genie],
     )
@@ -79,8 +84,11 @@ def create_agent() -> Agent:
 async def invoke_handler(request: ResponsesAgentRequest) -> ResponsesAgentResponse:
     if session_id := get_session_id(request):
         mlflow.update_current_trace(metadata={"mlflow.trace.session": session_id})
+    ontology = tools.ontology_enabled(request.custom_inputs)
+    ONTOLOGY.set(ontology)
+    mlflow.update_current_trace(tags={"larkmoor.ontology": str(ontology).lower()})
     messages = normalize_history_items([i.model_dump() for i in request.input])
-    result = await Runner.run(create_agent(), messages, max_turns=MAX_TURNS)
+    result = await Runner.run(create_agent(ontology), messages, max_turns=MAX_TURNS)
     return ResponsesAgentResponse(output=[item.to_input_item() for item in result.new_items])
 
 
@@ -88,7 +96,10 @@ async def invoke_handler(request: ResponsesAgentRequest) -> ResponsesAgentRespon
 async def stream_handler(request: ResponsesAgentRequest) -> AsyncGenerator[ResponsesAgentStreamEvent, None]:
     if session_id := get_session_id(request):
         mlflow.update_current_trace(metadata={"mlflow.trace.session": session_id})
+    ontology = tools.ontology_enabled(request.custom_inputs)
+    ONTOLOGY.set(ontology)
+    mlflow.update_current_trace(tags={"larkmoor.ontology": str(ontology).lower()})
     messages = normalize_history_items([i.model_dump() for i in request.input])
-    result = Runner.run_streamed(create_agent(), input=messages, max_turns=MAX_TURNS)
+    result = Runner.run_streamed(create_agent(ontology), input=messages, max_turns=MAX_TURNS)
     async for event in process_agent_stream_events(result.stream_events()):
         yield event

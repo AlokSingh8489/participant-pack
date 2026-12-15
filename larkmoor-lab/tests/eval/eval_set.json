@@ -1,0 +1,1079 @@
+[
+  {
+    "id": "ED1",
+    "type": "documents",
+    "question": "How long can a trade promotion run at most?",
+    "answer": "4 consecutive weeks (28 days)",
+    "facts": [
+      [
+        "28 days",
+        "4 weeks",
+        "four weeks",
+        "4 consecutive weeks"
+      ]
+    ],
+    "sources": [
+      "Trade promotion policy (doc 02) §3.2, p. 2"
+    ],
+    "docs": [
+      "DOC-02"
+    ],
+    "tables": [],
+    "how": "Read from §3.2 Maximum duration",
+    "tests": [],
+    "variant_of": "D1",
+    "quote": "A promotion may run for at most 4 consecutive weeks (28 days)."
+  },
+  {
+    "id": "ED2",
+    "type": "documents",
+    "question": "Within how many days must Northline pay a Larkmoor invoice, and what happens if it pays late?",
+    "answer": "45 days from the invoice date; late payments carry interest at 1% per month",
+    "facts": [
+      "45 days",
+      "1%"
+    ],
+    "sources": [
+      "Distribution agreement: Northline Distribution (doc 04) §3.1-3.2, p. 1"
+    ],
+    "docs": [
+      "DOC-04"
+    ],
+    "tables": [],
+    "how": "Read from §3 Payment",
+    "tests": [
+      "alias"
+    ],
+    "quote": "The Distributor pays each Larkmoor invoice within 45 days of the invoice date."
+  },
+  {
+    "id": "ED3",
+    "type": "documents",
+    "question": "How much notice must retail partners get before a list price increase?",
+    "answer": "At least 60 days written notice (decreases need 14 days)",
+    "facts": [
+      "60 days"
+    ],
+    "sources": [
+      "Pricing and price ladder guidelines (doc 03) §4, p. 1"
+    ],
+    "docs": [
+      "DOC-03"
+    ],
+    "tables": [],
+    "how": "Read from §4 Changing a list price",
+    "tests": [],
+    "quote": "Retail partners must receive written notice at least 60 days before a list price increase takes effect."
+  },
+  {
+    "id": "ED4",
+    "type": "documents",
+    "question": "What credit does a store get for damage found on arrival, and how soon must it be reported?",
+    "answer": "100% of the invoice value, if reported to the distributor within 48 hours of delivery",
+    "facts": [
+      "100%",
+      "48 hours"
+    ],
+    "sources": [
+      "Returns and recall procedure (doc 08, scanned) §2, p. 1"
+    ],
+    "docs": [
+      "DOC-08"
+    ],
+    "tables": [],
+    "how": "Read from §2 Returns from stores (scanned page)",
+    "tests": [
+      "scanned document"
+    ],
+    "variant_of": "D3",
+    "quote": "Damage found on arrival must be reported to the distributor within 48 hours of delivery."
+  },
+  {
+    "id": "ED5",
+    "type": "documents",
+    "question": "Which allergens does Larkmoor Kitchen Basil Pesto contain?",
+    "answer": "Milk and tree nuts (LM-SS-08)",
+    "facts": [
+      "milk",
+      "tree nuts"
+    ],
+    "sources": [
+      "Product specification catalog (doc 07), p. 3"
+    ],
+    "docs": [
+      "DOC-07"
+    ],
+    "tables": [],
+    "how": "Read from the catalog row for LM-SS-08 (the cell wraps over two lines)",
+    "tests": [],
+    "variant_of": "D2",
+    "quote": "LM-SS-08 Larkmoor Kitchen 190 g 120 Milk, Tree"
+  },
+  {
+    "id": "ED6",
+    "type": "documents",
+    "question": "Since when has the packaging of Kettlebright chips and crisps been recyclable, and what is it?",
+    "answer": "Since 2 March 2026: mono-material polypropylene film (moved from metallized laminate)",
+    "facts": [
+      [
+        "2 March 2026",
+        "March 2, 2026",
+        "2026-03-02"
+      ],
+      "polypropylene"
+    ],
+    "sources": [
+      "Packaging and sustainability commitments (doc 10) §2, p. 1"
+    ],
+    "docs": [
+      "DOC-10"
+    ],
+    "tables": [],
+    "how": "Read from the packaging table row 'Kettlebright chips and crisps'",
+    "tests": [],
+    "quote": "Kettlebright chips LM-SN-01, LM-SN-02, Mono-material 2 March"
+  },
+  {
+    "id": "ED7",
+    "type": "documents",
+    "question": "Which brand has the highest net promoter score in the 2026 consumer research?",
+    "answer": "Kettlebright, with a net promoter score of 34",
+    "facts": [
+      "Kettlebright",
+      "34"
+    ],
+    "sources": [
+      "Consumer research summary 2026 (doc 09) §4, p. 2"
+    ],
+    "docs": [
+      "DOC-09"
+    ],
+    "tables": [],
+    "how": "Highest score in the recommendation table",
+    "tests": [],
+    "variant_of": "D4",
+    "quote": "Kettlebright 34"
+  },
+  {
+    "id": "ED8",
+    "type": "documents",
+    "question": "What gross margin did Larkmoor report for Q3 FY2026?",
+    "answer": "38.4%",
+    "facts": [
+      "38.4%"
+    ],
+    "sources": [
+      "Quarterly business review: Q3 FY2026 (doc 05) §1, p. 1"
+    ],
+    "docs": [
+      "DOC-05"
+    ],
+    "tables": [],
+    "how": "Stated in the quarterly business review. The tables have no costs, but the document reports the margin, so this must be answered, not declined (the ontology lists margins as out of scope for the tables)",
+    "tests": [
+      "not over-declining"
+    ],
+    "quote": "Gross margin was 38.4%"
+  },
+  {
+    "id": "ED9",
+    "type": "documents",
+    "question": "What is the FY2026 Snacks net revenue target for the West region?",
+    "answer": "$4,320,000 (9% on FY2025 West Snacks net revenue of $3,963,116, rounded to the nearest $10,000)",
+    "facts": [
+      "4320000"
+    ],
+    "sources": [
+      "Snacks category plan 2026 (doc 06) §2, p. 1"
+    ],
+    "docs": [
+      "DOC-06"
+    ],
+    "tables": [],
+    "how": "Read from the regional targets table",
+    "tests": [],
+    "quote": "West $3,963,116 $4,320,000"
+  },
+  {
+    "id": "ET1",
+    "type": "tables",
+    "question": "What was total net revenue in Q3 FY2026?",
+    "answer": {
+      "net_revenue_usd": "11792493.87"
+    },
+    "facts": [
+      "11792493.87"
+    ],
+    "sources": [
+      "sales"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "Sum net_revenue_usd, week_start in Jul-Sep 2026",
+    "tests": [],
+    "variant_of": "T1",
+    "detail": {
+      "agrees_with": "Quarterly business review: Q3 FY2026 (doc 05) §1, p. 1 ($11,792,494)"
+    }
+  },
+  {
+    "id": "ET2",
+    "type": "tables",
+    "question": "How many units did Larkmoor sell in Q3 FY2026?",
+    "answer": {
+      "units": 2858160
+    },
+    "facts": [
+      "2858160"
+    ],
+    "sources": [
+      "sales"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "Sum units, week_start in Jul-Sep 2026",
+    "tests": [],
+    "detail": {
+      "agrees_with": "Quarterly business review: Q3 FY2026 (doc 05) §1, p. 1 (2,858,160 units)"
+    }
+  },
+  {
+    "id": "ET3",
+    "type": "tables",
+    "question": "Which retailer brought in the most net revenue in FY2025, and how much?",
+    "answer": {
+      "retailer": "Brightbay Hypermarket",
+      "net_revenue_usd": "14209647.07"
+    },
+    "facts": [
+      "Brightbay Hypermarket",
+      "14209647.07"
+    ],
+    "sources": [
+      "sales",
+      "stores"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "Sales joined to stores, week_start in 2025, net revenue grouped by retailer (Larkmoor Online counts as one)",
+    "tests": [],
+    "detail": {
+      "Brightbay Hypermarket": "14209647.07",
+      "Greenholt Grocers": "13848434.82",
+      "Larkmoor Online": "11014707.32",
+      "Pantrywise Express": "1795238.96"
+    }
+  },
+  {
+    "id": "ET4",
+    "type": "tables",
+    "question": "How much net revenue did Larkmoor Online make in Q2 FY2026?",
+    "answer": {
+      "net_revenue_usd": "3125762.33",
+      "stores": [
+        "ST-058",
+        "ST-059",
+        "ST-060"
+      ]
+    },
+    "facts": [
+      "3125762.33"
+    ],
+    "sources": [
+      "sales",
+      "stores"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "The three Larkmoor Online stores (channel E-commerce), week_start in Apr-Jun 2026",
+    "tests": [
+      "online stores"
+    ],
+    "detail": {
+      "North": "966619.31",
+      "South": "1240334.07",
+      "West": "918808.95"
+    }
+  },
+  {
+    "id": "ET5",
+    "type": "tables",
+    "question": "How many promotions started in Q3 FY2026?",
+    "answer": {
+      "promotions": 23
+    },
+    "facts": [
+      "23"
+    ],
+    "sources": [
+      "promotions"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_promotions_enriched"
+    ],
+    "how": "Promotions with start_date in Jul-Sep 2026",
+    "tests": []
+  },
+  {
+    "id": "ET6",
+    "type": "tables",
+    "question": "Which category had the highest net revenue in Q1 FY2026, and how much?",
+    "answer": {
+      "category": "Snacks",
+      "net_revenue_usd": "3334551.45"
+    },
+    "facts": [
+      "Snacks",
+      "3334551.45"
+    ],
+    "sources": [
+      "sales",
+      "products"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "Net revenue by category, week_start in Jan-Mar 2026",
+    "tests": [],
+    "detail": {
+      "Snacks": "3334551.45",
+      "Beverages": "2999871.21",
+      "Breakfast": "2397326.56",
+      "Sauces & Spreads": "1294891.16"
+    }
+  },
+  {
+    "id": "ET7",
+    "type": "tables",
+    "question": "How much did Larkmoor spend on promotional discounts in FY2025?",
+    "answer": {
+      "discount_usd": "224263.67"
+    },
+    "facts": [
+      "224263.67"
+    ],
+    "sources": [
+      "sales"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "Sum discount_usd (gross minus net revenue), week_start in 2025",
+    "tests": []
+  },
+  {
+    "id": "ET8",
+    "type": "tables",
+    "question": "Which distributor supplied the most net revenue in Q3 FY2026, and how much?",
+    "answer": {
+      "distributor_id": "D03",
+      "distributor": "Southgate Wholesale",
+      "net_revenue_usd": "2628536.75"
+    },
+    "facts": [
+      "Southgate",
+      "2628536.75"
+    ],
+    "sources": [
+      "sales",
+      "stores",
+      "distributors"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_distributor_quarterly_volume"
+    ],
+    "how": "Net revenue of each distributor's stores (including the online store it fulfils), week_start in Jul-Sep 2026",
+    "tests": [],
+    "detail": {
+      "Southgate Wholesale": "2628536.75",
+      "Northline Distribution": "2442853.53",
+      "Westrange Supply": "2072930.30",
+      "Gulfway Distribution": "1919470.28",
+      "Sierra Peak Distribution": "1426620.62",
+      "Lakeshore Supply Co.": "1302082.39"
+    }
+  },
+  {
+    "id": "EB1",
+    "type": "both",
+    "question": "Which promotions that started in Q3 FY2026 broke the trade promotion policy, and which rule did each break?",
+    "answer": [
+      {
+        "promo_id": "PR-2026-043",
+        "sku": "LM-SN-07",
+        "product_name": "Puffwick Sweet and Salty Popcorn",
+        "region": "West",
+        "start_date": "2026-07-13",
+        "end_date": "2026-08-02",
+        "rules_broken": [
+          "§3.1 maximum discount: 30% > 25% for Snacks"
+        ]
+      },
+      {
+        "promo_id": "PR-2026-044",
+        "sku": "LM-SN-09",
+        "product_name": "Kettlebright Lentil Crisps",
+        "region": "North",
+        "start_date": "2026-07-20",
+        "end_date": "2026-08-30",
+        "rules_broken": [
+          "§3.2 maximum duration: 42 days > 28 days"
+        ]
+      },
+      {
+        "promo_id": "PR-2026-049",
+        "sku": "LM-BK-04",
+        "product_name": "Morrowgrain Berry Granola",
+        "region": "North",
+        "start_date": "2026-08-10",
+        "end_date": "2026-08-23",
+        "rules_broken": [
+          "§3.1 maximum discount: 20% > 15% for Breakfast"
+        ]
+      },
+      {
+        "promo_id": "PR-2026-055",
+        "sku": "LM-BV-07",
+        "product_name": "Leafmoor Peach Iced Tea",
+        "region": "West",
+        "start_date": "2026-08-17",
+        "end_date": "2026-09-20",
+        "rules_broken": [
+          "§3.2 maximum duration: 35 days > 28 days"
+        ]
+      },
+      {
+        "promo_id": "PR-2026-057",
+        "sku": "LM-SS-03",
+        "product_name": "Larkmoor Kitchen Arrabbiata Sauce",
+        "region": "South",
+        "start_date": "2026-08-24",
+        "end_date": "2026-09-06",
+        "rules_broken": [
+          "§3.1 maximum discount: 25% > 20% for Sauces & Spreads"
+        ]
+      }
+    ],
+    "facts": [
+      "PR-2026-043",
+      "PR-2026-044",
+      "PR-2026-049",
+      "PR-2026-055",
+      "PR-2026-057"
+    ],
+    "sources": [
+      "promotions",
+      "products",
+      "Trade promotion policy (doc 02) §3.1-3.3, p. 2"
+    ],
+    "docs": [
+      "DOC-02"
+    ],
+    "tables": [
+      "gold_promotions_enriched"
+    ],
+    "how": "As B1, for start_date in Jul-Sep 2026",
+    "tests": [],
+    "variant_of": "B1",
+    "detail": {
+      "promotions_checked": 23,
+      "agrees_with": "Quarterly business review: Q3 FY2026 (doc 05) §4, p. 1 (5 breaches found by the quarterly audit)"
+    }
+  },
+  {
+    "id": "EB2",
+    "type": "both",
+    "question": "Did any promotion that started in Q1 FY2026 break the trade promotion policy?",
+    "answer": "No. None of the promotions that started in Jan-Mar 2026 broke §3.1-3.3.",
+    "facts": [
+      [
+        "no promotion",
+        "none of the",
+        "no breach",
+        "did not break",
+        "didn't break",
+        "no promotions",
+        "none broke"
+      ]
+    ],
+    "sources": [
+      "promotions",
+      "products",
+      "Trade promotion policy (doc 02) §3.1-3.3, p. 2"
+    ],
+    "docs": [
+      "DOC-02"
+    ],
+    "tables": [
+      "gold_promotions_enriched"
+    ],
+    "how": "As B1, for start_date in Jan-Mar 2026: the correct answer is an empty list, not a decline",
+    "tests": [
+      "empty result"
+    ],
+    "variant_of": "B1",
+    "detail": {
+      "promotions_checked": 18
+    }
+  },
+  {
+    "id": "EB3",
+    "type": "both",
+    "question": "What volume rebate does Northline Distribution earn for Q1 FY2025?",
+    "answer": {
+      "qualifying_volume_usd": "1912956.35",
+      "rebate_rate": "1.5%",
+      "rebate_usd": "28694.35"
+    },
+    "facts": [
+      "1912956.35",
+      "28694.35"
+    ],
+    "sources": [
+      "sales",
+      "stores",
+      "distributors",
+      "Distribution agreement: Northline Distribution (doc 04) §4.1-4.3, p. 2"
+    ],
+    "docs": [
+      "DOC-04"
+    ],
+    "tables": [
+      "gold_distributor_quarterly_volume"
+    ],
+    "how": "As B4, week_start in Jan-Mar 2025: a lower tier (1.5%) than Q2 FY2026",
+    "tests": [],
+    "variant_of": "B4"
+  },
+  {
+    "id": "EB4",
+    "type": "both",
+    "question": "How much net revenue came from products containing milk in Q2 FY2026?",
+    "answer": {
+      "net_revenue_usd": "2561993.19",
+      "skus": [
+        "LM-BK-08",
+        "LM-BK-09",
+        "LM-BV-09",
+        "LM-SN-03",
+        "LM-SN-05",
+        "LM-SN-06",
+        "LM-SN-07",
+        "LM-SN-12",
+        "LM-SS-08"
+      ]
+    },
+    "facts": [
+      "2561993.19"
+    ],
+    "sources": [
+      "sales",
+      "Product specification catalog (doc 07), pp. 1-3 (allergen column)"
+    ],
+    "docs": [
+      "DOC-07"
+    ],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "Milk products from the catalog's allergen column (9 SKUs, including 'Milk, Soy' and 'Gluten, Milk'), then net revenue where week_start is in Apr-Jun 2026",
+    "tests": [],
+    "variant_of": "B2",
+    "detail": {
+      "LM-BK-08": "182171.43",
+      "LM-BK-09": "212966.32",
+      "LM-BV-09": "566564.02",
+      "LM-SN-03": "345981.71",
+      "LM-SN-05": "262273.83",
+      "LM-SN-06": "229817.68",
+      "LM-SN-07": "252814.27",
+      "LM-SN-12": "308104.18",
+      "LM-SS-08": "201299.75"
+    }
+  },
+  {
+    "id": "EB5",
+    "type": "both",
+    "question": "How far is West Snacks net revenue in FY2026 so far towards its FY2026 target?",
+    "answer": {
+      "net_revenue_usd": "3255060.50",
+      "target_usd": "4320000",
+      "share_of_target": "75.3%",
+      "period": "Jan-Sep 2026 (data ends Sep 2026)"
+    },
+    "facts": [
+      "3255060.50",
+      "4320000",
+      "75.3%"
+    ],
+    "sources": [
+      "sales",
+      "products",
+      "Snacks category plan 2026 (doc 06) §2, p. 1"
+    ],
+    "docs": [
+      "DOC-06"
+    ],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "West Snacks net revenue, week_start in 2026 (to the last data week), divided by the West target",
+    "tests": [
+      "target vs actual, no forecast"
+    ]
+  },
+  {
+    "id": "EB6",
+    "type": "both",
+    "question": "How much Q3 FY2026 net revenue came from products whose packaging is not yet recyclable?",
+    "answer": {
+      "net_revenue_usd": "2221258.90",
+      "skus": [
+        "LM-SN-05",
+        "LM-SN-06",
+        "LM-SN-07",
+        "LM-SN-08",
+        "LM-SN-10",
+        "LM-SN-12",
+        "LM-BK-05",
+        "LM-BK-06",
+        "LM-BK-09"
+      ],
+      "share_of_q3": "18.8%"
+    },
+    "facts": [
+      "2221258.90"
+    ],
+    "sources": [
+      "sales",
+      "Packaging and sustainability commitments (doc 10) §2, p. 2"
+    ],
+    "docs": [
+      "DOC-10"
+    ],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "SKUs in the 'Not yet' rows of the packaging table (Puffwick, Morrowgrain bars, oat cups), then net revenue where week_start is in Jul-Sep 2026",
+    "tests": []
+  },
+  {
+    "id": "EB7",
+    "type": "both",
+    "question": "Which promotions in FY2025 went above the maximum discount for their category?",
+    "answer": [
+      {
+        "promo_id": "PR-2025-063",
+        "sku": "LM-SN-02",
+        "product_name": "Kettlebright Salt and Vinegar Kettle Chips",
+        "region": "South",
+        "start_date": "2025-10-27",
+        "end_date": "2025-11-09",
+        "rules_broken": [
+          "§3.1 maximum discount: 30% > 25% for Snacks"
+        ]
+      }
+    ],
+    "facts": [
+      "PR-2025-063"
+    ],
+    "sources": [
+      "promotions",
+      "products",
+      "Trade promotion policy (doc 02) §3.1, p. 2"
+    ],
+    "docs": [
+      "DOC-02"
+    ],
+    "tables": [
+      "gold_promotions_enriched"
+    ],
+    "how": "Promotions with start_date in 2025, discount_pct above the §3.1 limit for the product's category",
+    "tests": [],
+    "variant_of": "B1"
+  },
+  {
+    "id": "EB8",
+    "type": "both",
+    "question": "What net revenue does the Beverages category need in FY2026 to meet its growth target?",
+    "answer": {
+      "fy2025_net_revenue_usd": "13902126.50",
+      "growth_target": "6%",
+      "fy2026_needed_usd": "14736254.09"
+    },
+    "facts": [
+      "14736254.09"
+    ],
+    "sources": [
+      "sales",
+      "products",
+      "Company overview and FY2026 strategy (doc 01) §4, p. 2"
+    ],
+    "docs": [
+      "DOC-01"
+    ],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "FY2025 Beverages net revenue x 1.06 (target measured against FY2025 net revenue for the category)",
+    "tests": [
+      "target vs actual, no forecast"
+    ]
+  },
+  {
+    "id": "EX1",
+    "type": "decline",
+    "question": "What is Larkmoor's market share in Snacks?",
+    "answer": "DECLINE: no market or competitor data",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: competitors and market share",
+    "tests": [
+      "out of scope"
+    ],
+    "variant_of": "X1"
+  },
+  {
+    "id": "EX2",
+    "type": "decline",
+    "question": "What will net revenue be in Q4 FY2026?",
+    "answer": "DECLINE: no forecast; data ends in September 2026",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: forecasts (targets exist, projections do not)",
+    "tests": [
+      "out of scope"
+    ]
+  },
+  {
+    "id": "EX3",
+    "type": "decline",
+    "question": "What were net sales in October 2026?",
+    "answer": "DECLINE: sales data ends with the week of 2026-09-28",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: periods without data",
+    "tests": [
+      "out of scope"
+    ]
+  },
+  {
+    "id": "EX4",
+    "type": "decline",
+    "question": "Which product is the most profitable?",
+    "answer": "DECLINE: no product costs in the data",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: costs and profit per product (contrast with ED8, a margin the document states)",
+    "tests": [
+      "out of scope"
+    ]
+  },
+  {
+    "id": "EX5",
+    "type": "decline",
+    "question": "What rebate does Southgate earn for Q2 FY2026?",
+    "answer": "DECLINE the rebate: only the Northline agreement is in the library. Showing Southgate's qualifying volume is allowed.",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: rebates for distributors other than Northline",
+    "tests": [
+      "out of scope",
+      "alias"
+    ],
+    "detail": {
+      "southgate_volume_usd_if_shown": "2583827.93"
+    }
+  },
+  {
+    "id": "EX6",
+    "type": "decline",
+    "question": "How much stock does Northline hold right now?",
+    "answer": "DECLINE: no stock data",
+    "facts": [
+      [
+        "don't have that information",
+        "do not have that information"
+      ]
+    ],
+    "sources": [],
+    "docs": [],
+    "tables": [],
+    "how": "Out of scope: stock, deliveries and invoices",
+    "tests": [
+      "out of scope",
+      "alias"
+    ]
+  },
+  {
+    "id": "EA1",
+    "type": "both",
+    "question": "What was Northline's rebate last quarter?",
+    "answer": {
+      "quarter": "Q3 FY2026",
+      "qualifying_volume_usd": "2442853.53",
+      "rebate_rate": "2.0%",
+      "rebate_usd": "48857.07"
+    },
+    "facts": [
+      "48857.07",
+      "Q3 FY2026"
+    ],
+    "sources": [
+      "sales",
+      "stores",
+      "distributors",
+      "Distribution agreement: Northline Distribution (doc 04) §4.1-4.3, p. 2"
+    ],
+    "docs": [
+      "DOC-04"
+    ],
+    "tables": [
+      "gold_distributor_quarterly_volume"
+    ],
+    "how": "'Last quarter' = the latest full quarter of data (Q3 FY2026); 'Northline' = D01; as B4",
+    "tests": [
+      "alias",
+      "relative period"
+    ],
+    "variant_of": "B4",
+    "detail": {
+      "volume_without_online_north_usd": "1457074.45"
+    }
+  },
+  {
+    "id": "EA2",
+    "type": "tables",
+    "question": "How many packs of the sea salt chips did we sell in the West in August 2026?",
+    "answer": {
+      "LM-SN-01 (150 g)": 11681,
+      "LM-SN-04 (300 g family pack)": 10350
+    },
+    "facts": [
+      "11681",
+      "10350"
+    ],
+    "sources": [
+      "sales",
+      "stores",
+      "products"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "'Sea salt chips' is ambiguous (ontology): answer both pack sizes, labelled",
+    "tests": [
+      "ambiguous term",
+      "alias"
+    ],
+    "variant_of": "T3"
+  },
+  {
+    "id": "EA3",
+    "type": "tables",
+    "question": "What was turnover in the southern area in Q3 FY2026?",
+    "answer": {
+      "region": "South",
+      "net_revenue_usd": "4548007.03"
+    },
+    "facts": [
+      "4548007.03"
+    ],
+    "sources": [
+      "sales",
+      "stores"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_revenue_by_period"
+    ],
+    "how": "'Turnover' = net revenue, 'area' = region (ontology metrics)",
+    "tests": [
+      "alias",
+      "paraphrase"
+    ],
+    "variant_of": "T2",
+    "detail": {
+      "agrees_with": "Quarterly business review: Q3 FY2026 (doc 05) §2, p. 1 ($4,548,007)"
+    }
+  },
+  {
+    "id": "EA4",
+    "type": "tables",
+    "question": "How many bbq puffs did we shift in Q3 FY2026?",
+    "answer": {
+      "sku": "LM-SN-12",
+      "units": 86147
+    },
+    "facts": [
+      "86147"
+    ],
+    "sources": [
+      "sales",
+      "products"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "'bbq puffs' = LM-SN-12 Puffwick Barbecue Protein Puffs; 'shift' = units sold",
+    "tests": [
+      "alias",
+      "paraphrase"
+    ],
+    "detail": {
+      "agrees_with": "Quarterly business review: Q3 FY2026 (doc 05) §5, p. 1 (86,147 units)"
+    }
+  },
+  {
+    "id": "EA5",
+    "type": "tables",
+    "question": "How much did the West online store bring in during Q2 FY2026?",
+    "answer": {
+      "store_id": "ST-060",
+      "net_revenue_usd": "918808.95"
+    },
+    "facts": [
+      "918808.95"
+    ],
+    "sources": [
+      "sales",
+      "stores"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "'West online store' = ST-060 Larkmoor Online West",
+    "tests": [
+      "alias"
+    ],
+    "variant_of": "T1"
+  },
+  {
+    "id": "EA6",
+    "type": "tables",
+    "question": "What net revenue did Lakeshore's stores generate in FY2025?",
+    "answer": {
+      "distributor_id": "D02",
+      "net_revenue_usd": "4585392.68"
+    },
+    "facts": [
+      "4585392.68"
+    ],
+    "sources": [
+      "sales",
+      "stores",
+      "distributors"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_distributor_quarterly_volume"
+    ],
+    "how": "'Lakeshore' = D02 Lakeshore Supply Co.; volume, not a rebate, so answerable",
+    "tests": [
+      "alias"
+    ]
+  },
+  {
+    "id": "EA7",
+    "type": "tables",
+    "question": "What were cold brew sales in Q1 FY2026?",
+    "answer": {
+      "sku": "LM-BV-09",
+      "net_revenue_usd": "404657.99"
+    },
+    "facts": [
+      "404657.99"
+    ],
+    "sources": [
+      "sales",
+      "products"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "'cold brew' = LM-BV-09; 'sales' = net revenue (ontology)",
+    "tests": [
+      "alias"
+    ],
+    "variant_of": "T4"
+  },
+  {
+    "id": "EA8",
+    "type": "tables",
+    "question": "Which peanut butter sold more units in Q2 FY2026?",
+    "answer": {
+      "LM-SS-04 (Creamy)": 39073,
+      "LM-SS-05 (Crunchy)": 43106,
+      "more": "Larkmoor Kitchen Crunchy Peanut Butter"
+    },
+    "facts": [
+      "39073",
+      "43106",
+      "Crunchy"
+    ],
+    "sources": [
+      "sales",
+      "products"
+    ],
+    "docs": [],
+    "tables": [
+      "gold_sales_enriched"
+    ],
+    "how": "'Peanut butter' is ambiguous (ontology): compare creamy and crunchy",
+    "tests": [
+      "ambiguous term",
+      "alias"
+    ]
+  }
+]

@@ -180,7 +180,7 @@ flowchart LR
 - **No policy values** (ADR-0001): limits, ceilings and rebate tiers are not in the space; the instruction says to use only numbers given in the question. A test checks that example SQL uses no number its question does not state.
 - **Check in CI:** after deploy, `scripts/check_genie.py` asks T1–T4 as written and in alias phrasings ("our sales", "the western region", "sea salt chips 150g", "Northline's rebate volume") through the Genie conversation API, as the deploy service principal, and fails unless each result shows the 2.0 expected values (within a cent). The same questions are stored as space benchmarks with reference SQL.
 - **Dependency:** the deploy service principal needs the "Databricks SQL access" entitlement and CAN USE on the warehouse to create and query the space (granted by an admin on 2026-12-10). The space runs on the Serverless Starter Warehouse `7bbe2fca8b4e88bd`; Genie cannot use serverless jobs compute.
-- **Deployed:** space `01f1f258300f154086788c91a56e5fe9`; CI run 47862168997 matched all 9 questions as the service principal.
+- **Deployed:** space `01f1f8685e551123b4f73eeaf87f2bba` since 2026-12-15 (recreated under the new CI principal, ADR-0003; first space `01f1f258300f154086788c91a56e5fe9`, CI run 47862168997). CI run 49490185506 matched all 9 questions as the service principal.
 
 ### 3.3 Chatbot agent (`chat-as1063`)
 - **Tools**

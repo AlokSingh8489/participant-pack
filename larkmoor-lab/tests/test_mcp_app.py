@@ -143,7 +143,8 @@ def test_claude_code_config_points_at_the_app_and_holds_no_token():
 
 def test_no_secrets_or_ids_in_the_app_source():
     text = "".join(p.read_text() for p in APP.rglob("*") if p.is_file() and p.suffix in {".py", ".yaml", ".toml", ".md"})
-    assert "01f1f258300f154086788c91a56e5fe9" not in text
+    for space_id in ("01f1f258300f154086788c91a56e5fe9", "01f1f8685e551123b4f73eeaf87f2bba"):  # old space (until 2026-12-15) and current
+        assert space_id not in text
     assert "dapi" not in text and "access_token\":" not in text
     assert ".env" in (APP / ".gitignore").read_text()
 

@@ -31,3 +31,10 @@ The brief (sections 5, 7, 8 and 11) specifies a GitLab project `larkmoor-assista
 ## Status at 2026-12-14
 - Every deploy since PR #1 has run through `ci.yml` on `main`; nothing has been deployed by hand.
 - **Still open:** the organisers have not yet confirmed that GitHub is accepted, and reviewers are not yet collaborators on the repo (project plan task 4.7). Both are needed before submission.
+
+## Status at 2026-12-15: CI principal replaced
+- The original principal `sp-ai-workspace-deploy` was deleted. Its replacement, `sp-ai-worskhop-deploy` (application ID `46823aba-…`, the typo is in its name), signs in with a new OAuth secret. An admin first had to assign it the `all-apis` scope.
+- A bundle keeps its deployment state in the deploying principal's own folder, so the new principal saw nothing as deployed. `scripts/adopt_existing_resources.py` now runs before `bundle deploy` and binds the existing schema, volume, pipeline, Genie space, experiment and apps (PR #34). It does nothing once they are bound.
+- Grants the admin gave the new principal: MANAGE on catalog `ai_workshop`; ownership of the schema, volume, pipeline and the tables outside the pipeline; CAN MANAGE on the experiment and on warehouse `7bbe2fca8b4e88bd`, which an app needs before it can attach the warehouse.
+- Not recoverable, so recreated by CI: both apps, whose own service principals had been deleted (same names and URLs), and the Genie space. The space ran its SQL on the deleted principal's delegated credentials and now has the ID `01f1f8685e551123b4f73eeaf87f2bba`. Tables, the search index definition and the trace history were kept.
+- Green again from CI run 49490185506 (attempt 7). Lesson: CI should not depend on one named principal staying alive. A production setup would use a group-owned principal and keep bundle state where it survives a principal change.

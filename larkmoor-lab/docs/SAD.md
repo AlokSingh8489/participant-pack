@@ -236,7 +236,7 @@ Filters: region, category, quarter.
   - **Page 1, Net revenue:** tiles for net revenue, units and promo share of net revenue; net revenue by quarter, stacked by category; net revenue by region and category.
   - **Page 2, Promotions:** tiles for the number of promotions, discount spend and average discount; promo share of net revenue by category; promotions by start quarter and mechanic; the promotion list (discount %, days, overlap, units, discount and net revenue). Policy limits are not on the dashboard (ADR-0001); the text points to doc 02 and the chatbot.
   - **Filters (global, all pages):** region, category and quarter, applied to both datasets. For promotions, the quarter is the start quarter (doc 02 §4).
-  - **Deploy:** `resources/dashboard.yml` deploys and publishes it on the SQL warehouse. Viewers use their own access (`embed_credentials: false`); reviewer access is task 3.5. After the deploy, `scripts/check_dashboard.py` confirms it is published and that each dataset's totals (net revenue, units, discounts, promo net revenue, 134 promotions) equal the CSV totals to the cent.
+  - **Deploy:** `resources/dashboard.yml` deploys and publishes it on the SQL warehouse. Viewers use their own access (`embed_credentials: false`); reviewers (`ai-native-reviewers`) get CAN_RUN here and SELECT through the schema grant (task 3.5). After the deploy, `scripts/check_dashboard.py` confirms it is published and that each dataset's totals (net revenue, units, discounts, promo net revenue, 134 promotions) equal the CSV totals to the cent.
 
 ## 4. Repository layout
 

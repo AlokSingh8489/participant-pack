@@ -1,0 +1,27 @@
+{
+  "charts": {},
+  "date": "2026-12-14T00:00:00Z",
+  "numbers": {
+    "stat.1": {
+      "kind": "measured",
+      "value": "13 of 13"
+    },
+    "stat.2": {
+      "kind": "measured",
+      "value": "100%"
+    },
+    "stat.3": {
+      "kind": "measured",
+      "value": "39"
+    },
+    "stat.4": {
+      "kind": "measured",
+      "value": "1"
+    }
+  },
+  "pptx": "kickoff-deck.pptx",
+  "sha256": "435fa6e71329ab76389d8a7485b74af4a6faa21eaf6ce05091a91941f48e2579",
+  "slides": 8,
+  "theme": "neutral",
+  "title": "Larkmoor sales assistant: kickoff"
+}

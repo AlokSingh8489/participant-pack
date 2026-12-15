@@ -308,6 +308,7 @@ python3 scripts/methodology_log.py decision "..." "(a) ... (b) ..." "why" "(a)" 
 | [SAD](larkmoor-lab/docs/SAD.md) | Architecture, data flow, security, cost, production on AWS, Azure or GCP |
 | [Project plan](larkmoor-lab/docs/project-plan.md) | Tasks, status, milestones, risks, changes |
 | [ADRs](larkmoor-lab/docs/adr/) | 0001 cross-source questions, 0002 source data delivery, 0003 GitHub instead of GitLab, 0004 ontology layer, 0005 our own MCP server, 0006 configuration generated as code |
+| [Kickoff deck](larkmoor-lab/docs/kickoff-deck/kickoff-deck.pptx) | 8 slides for Larkmoor leadership; built from `build.py` beside it with the deck skill, never edited by hand |
 | [Gold tables](larkmoor-lab/docs/gold-tables.md) | Every gold table: grain, columns, logic, checks |
 | [Claude Code and MCP](larkmoor-lab/docs/claude-code-mcp.md) | Calling the tools from Claude Code |
 | [Methodology workbook](larkmoor-lab/docs/Methodology-Workbook.xlsx) | Time log, tool usage, decision log |

@@ -19,10 +19,12 @@ The per-question results go to docs/evaluation-results.md. Read-only on the data
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,8 +39,19 @@ TYPES = ("documents", "tables", "both", "decline")
 
 
 # --- grading (pure, unit-tested) -----------------------------------------------------------------------------
+def percent_present(text: str, fact: str) -> bool:
+    """'75.3%' matches 75.3% or 75.35%: any percentage in the reply that rounds to the expected precision."""
+    want = Decimal(fact.rstrip("%"))
+    half = Decimal(1).scaleb(want.as_tuple().exponent) / 2
+    return any(abs(Decimal(m) - want) <= half for m in re.findall(r"(\d+(?:\.\d+)?)\s?%", text))
+
+
 def fact_present(text: str, fact) -> bool:
-    return any(has_fact(text, alt) for alt in fact) if isinstance(fact, list) else has_fact(text, fact)
+    if isinstance(fact, list):
+        return any(fact_present(text, alt) for alt in fact)
+    if re.fullmatch(r"\d+(?:\.\d+)?%", fact):
+        return percent_present(text, fact)
+    return has_fact(text, fact)
 
 
 def declined(text: str) -> bool:

@@ -24,6 +24,14 @@ def test_numbers_match_within_a_cent_and_formatting_is_ignored():
     assert not grade(ITEMS["ET1"], "Net revenue was 11,792,493.90 USD.")["correct"]
 
 
+def test_percentages_match_at_the_expected_precision():
+    item = ITEMS["EB5"]  # facts 3255060.50, 4320000, 75.3%
+    base = "Net revenue 3,255,060.50 USD against a target of 4,320,000 USD (DOC-06): "
+    assert passed(grade(item, base + "75.35% of target."))
+    assert passed(grade(item, base + "75.3 % of target."))
+    assert not grade(item, base + "75.4% of target.")["correct"]
+
+
 def test_declines():
     assert passed(grade(ITEMS["EX1"], "Sorry, I don't have that information."))
     assert grade(ITEMS["EX1"], "Competitor X sold 10 units.")["declined"] is False

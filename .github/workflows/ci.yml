@@ -78,3 +78,5 @@ jobs:
       # Task 2.9: deploy and start the MCP server, then list its tools and call each once (D1, T1).
       - run: databricks bundle run -t workshop mcp_app
       - run: python3 scripts/check_mcp.py --app mcp-as1063
+      # Task 3.4: the bundle deploys and publishes the dashboard; check it is published and its queries match the CSVs.
+      - run: python3 scripts/check_dashboard.py --title "Larkmoor sales (as1063)"
